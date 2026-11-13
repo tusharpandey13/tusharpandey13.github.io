@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 2 — the parts of the design</title>
+<style>
+:root { --bg:#0f0f10; --s:#18181a; --s2:#202023; --line:#2d2d31; --ink:#e4e4e7; --muted:#a0a0a8; --sel:#8ab4ff;
+  --sans: system-ui, -apple-system, "Segoe UI", sans-serif; --mono: ui-monospace, SFMono-Regular, Menlo, monospace; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { scroll-padding-top: 4.5rem; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15.5px/1.55 var(--sans); }
+.page { max-width: 96rem; margin: 0 auto; padding: 1.6rem 1.4rem 5rem; }
+.meta { font: .72rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-size: clamp(1.6rem, 3.4vw, 2.2rem); margin: .3rem 0 .5rem; line-height: 1.15; }
+.intro > p { max-width: 54rem; color: var(--muted); margin: 0 0 .6rem; }
+.intro b { color: var(--ink); }
+.heard { display: grid; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); gap: .8rem; margin: 1.1rem 0 .4rem; }
+.heard div { background: var(--s); border: 1px solid var(--line); border-radius: 10px; padding: .8rem 1rem; }
+.heard h2 { font: 600 .68rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 .4rem; }
+.heard ul { margin: 0; padding-left: 1.1rem; font-size: .9rem; color: #d0d0d6; }
+.heard li { margin: .2rem 0; }
+button { font: inherit; font-size: .85rem; color: var(--ink); background: var(--s); border: 1px solid var(--line); border-radius: 8px; padding: .4rem .75rem; min-height: 36px; cursor: pointer; }
+button:hover { border-color: #55555c; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+:focus-visible { outline: 2px solid var(--sel); outline-offset: 2px; }
+.seg { display: inline-flex; }
+.seg button { border-radius: 0; } .seg button:first-child { border-radius: 8px 0 0 8px; } .seg button:last-child { border-radius: 0 8px 8px 0; }
+.seg button + button { border-left: 0; }
+
+.bar { position: sticky; top: 0; z-index: 20; background: #0f0f10ee; backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); margin: 1.2rem -1.4rem 0; padding: .55rem 1.4rem; display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
+.bar .jump { display: flex; flex-wrap: wrap; gap: .2rem .9rem; font-size: .85rem; flex: 1; }
+.bar .jump a { color: var(--muted); text-decoration: none; }
+.bar .jump a:hover { color: var(--ink); }
+.bar .count { font: .75rem var(--mono); color: var(--muted); }
+
+.group { margin-top: 2.6rem; }
+.group > h2 { font-size: 1.35rem; margin: 0 0 .2rem; }
+.group > p { color: var(--muted); margin: 0 0 1rem; max-width: 52rem; font-size: .92rem; }
+.part { border-top: 1px solid var(--line); padding: 1.4rem 0 1.2rem; }
+.part h3 { margin: 0 0 .3rem; font-size: 1.12rem; display: flex; gap: .6rem; align-items: baseline; }
+.part h3 .pn { font: 600 .75rem var(--mono); color: var(--muted); }
+.part .what { margin: 0 0 .3rem; max-width: 58rem; color: #d0d0d6; }
+.part .why { margin: 0 0 .9rem; max-width: 58rem; color: var(--muted); font-size: .9rem; }
+.part .why b { color: var(--ink); font-weight: 600; }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem; align-items: start; }
+@media (max-width: 1000px) { .cards { grid-template-columns: 1fr; } }
+.card { border: 1px solid var(--line); border-radius: 12px; background: var(--s); overflow: hidden; }
+.card.on { border-color: var(--sel); box-shadow: 0 0 0 1px var(--sel); }
+.pick { all: unset; box-sizing: border-box; cursor: pointer; display: flex; gap: .6rem; align-items: flex-start; width: 100%; padding: .65rem .8rem; border-bottom: 1px solid var(--line); }
+.card .pick[aria-pressed] { background: transparent; color: var(--ink); border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+.pick:focus-visible { outline: 2px solid var(--sel); outline-offset: -2px; }
+.pick .dot { flex: none; width: 1.05rem; height: 1.05rem; border-radius: 50%; border: 2px solid #66666e; margin-top: .15rem; }
+.card.on .pick .dot { border-color: var(--sel); background: radial-gradient(var(--sel) 45%, transparent 50%); }
+.pick .nm { font-weight: 600; font-size: .95rem; line-height: 1.35; flex: 1; }
+.pick .rec { font: 600 .64rem var(--mono); letter-spacing: .06em; text-transform: uppercase; color: #7ee28f; background: #3fb95026; border-radius: 4px; padding: .1rem .4rem; white-space: nowrap; margin-top: .12rem; }
+.fr { background: #000; display: grid; justify-items: center; gap: 2px; min-height: 120px; }
+.fh { position: relative; overflow: hidden; }
+.fh iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; }
+.fh .sch { position: absolute; right: 6px; top: 6px; z-index: 2; font: 600 .62rem var(--mono); letter-spacing: .06em; text-transform: uppercase; background: #000a; color: #fff; padding: .1rem .35rem; border-radius: 4px; }
+.cf { display: flex; gap: .6rem; align-items: flex-start; padding: .6rem .8rem .7rem; }
+.cf p { margin: 0; flex: 1; font-size: .84rem; color: var(--muted); line-height: 1.45; }
+.cf button { font-size: .78rem; min-height: 30px; padding: .25rem .6rem; flex: none; }
+.tbl { padding: .7rem .8rem; font-size: .84rem; }
+.tbl div { display: grid; grid-template-columns: 4.6rem 1fr; gap: .6rem; padding: .45rem 0; border-bottom: 1px solid var(--line); }
+.tbl div:last-child { border-bottom: 0; }
+.tbl b { font-weight: 600; }
+.tbl span { color: var(--muted); }
+.tbl i { font-style: normal; color: #d0d0d6; display: block; }
+textarea { width: 100%; font: .86rem/1.45 var(--sans); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: .5rem .6rem; resize: vertical; margin-top: .8rem; min-height: 2.6rem; }
+
+.all { margin-top: 3rem; border-top: 1px solid var(--line); padding-top: 1.6rem; }
+.all h2 { margin: 0 0 .3rem; font-size: 1.35rem; }
+.all > p { color: var(--muted); margin: 0 0 .9rem; max-width: 52rem; }
+.vbar { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; margin-bottom: .7rem; }
+.stage { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: #000; }
+.stage iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; }
+.stage.phone { background: repeating-linear-gradient(45deg, #141416 0 10px, #121214 10px 20px); }
+.stage.phone .bezel { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); border: 10px solid #2a2a2e; border-radius: 34px; overflow: hidden; background: #000; }
+.stage.phone .bezel iframe { position: static; display: block; }
+.foot { margin-top: 2rem; display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+.foot p { margin: 0; color: var(--muted); font-size: .88rem; flex: 1; min-width: 16rem; }
+dialog { background: var(--s); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; }
+dialog::backdrop { background: #000c; }
+#dlg { width: min(46rem, calc(100vw - 2rem)); }
+#dlg textarea { min-height: 50vh; font: .8rem/1.55 var(--mono); }
+#big { width: min(96vw, 1500px); height: 92vh; padding: 0; overflow: hidden; }
+#big .bb { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .5rem .8rem; border-bottom: 1px solid var(--line); }
+#bigs { position: relative; height: calc(92vh - 3.2rem); overflow: hidden; background: #000; display: grid; justify-items: center; }
+#bigs .fh { margin-top: 0; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="intro">
+    <p class="meta">docs/standards · design step 2 of 3 · 13 Nov 2026</p>
+    <h1>The parts of the design</h1>
+    <p>Each part below has three versions, shown live. <b>My pick is pre-selected</b>; click another to change it. Every preview is built from your current picks for all the other parts, so changing one part updates the rest. At the bottom, <b>Everything together</b> shows whole pages built from your picks.</p>
+    <div class="heard">
+      <div><h2>What I took from your reactions</h2><ul>
+        <li><b>Lab notebook</b> is the foundation for posts about a result: numbered entries, margin notes and highlighter marks.</li>
+        <li><b>Editorial</b> parts go to story and opinion posts: the typographic cover, serif type, wide figures and notes at the end.</li>
+        <li><b>Quiet minimal</b> covers simple posts, and its plain post list is the home page.</li>
+        <li><b>Instrument panel</b> moves to the Saturn dashboard, not the blog. <b>Explorable</b> is out.</li>
+      </ul></div>
+      <div><h2>Your phone notes, fixed in every version below</h2><ul>
+        <li>Fewer items above the title, with more space between them (part 7 decides how).</li>
+        <li>Links have larger tap areas (part 12 decides how).</li>
+        <li>Code blocks never push the page sideways (part 14 decides how).</li>
+        <li>A larger site header and post title: titles are now 2.1rem on phones, up from 1.85rem.</li>
+        <li>The graph paper and margin line: you disliked them in general but liked them on phones, so part 3 offers that split.</li>
+      </ul></div>
+    </div>
+    <p>The colours are one example palette. Each post still picks its own palette under the contrast rules.</p>
+  </header>
+
+  <div class="bar">
+    <div class="seg" id="dev" role="group" aria-label="Preview device"><button data-d="phone">Phone</button><button data-d="desktop">Desktop</button></div>
+    <nav class="jump" id="jump" aria-label="Jump to"></nav>
+    <span class="count" id="count"></span>
+    <button id="reset">Reset to my picks</button>
+    <button id="export">Export</button>
+  </div>
+
+  <div id="groups"></div>
+
+  <section class="all" id="all">
+    <h2>Everything together</h2>
+    <p>Whole pages built from your picks above. Links between pages work: open a post from the home page, and use the header to go back.</p>
+    <div class="vbar">
+      <div class="seg" id="ptab" role="group" aria-label="Page"></div>
+      <div class="seg" id="pdev" role="group" aria-label="Device"><button data-d="phone">Phone</button><button data-d="desktop">Desktop</button></div>
+      <div class="seg" id="psch" role="group" aria-label="Colour scheme"><button data-s="light">Light</button><button data-s="dark">Dark</button></div>
+    </div>
+    <div class="stage" id="stage"><div id="holder"><iframe id="frame" title="Assembled preview"></iframe></div></div>
+    <textarea id="gnote" placeholder="Overall notes: anything missing, anything you'd change across the whole design"></textarea>
+  </section>
+
+  <div class="foot">
+    <p>Your picks are saved in this browser. When you're done, export them and paste the result into the chat.</p>
+    <button id="export2">Export picks</button>
+  </div>
+</div>
+
+<dialog id="dlg">
+  <p class="meta" style="margin:0 0 .5rem">Paste this into the chat</p>
+  <textarea id="md" readonly aria-label="Exported picks"></textarea>
+  <div style="display:flex;gap:.5rem;margin-top:.6rem"><button id="copy">Copy</button><button id="close">Close</button></div>
+</dialog>
+<dialog id="big"><div class="bb"><b id="bigt"></b><button id="bigx">Close</button></div><div id="bigs"></div></dialog>
+
+<script>
+/* ============================================================ palettes (example only) */
+const PAL = {
+  light: {bg: '#f7f5f0', surface: '#eeebe3', rule: '#dcd6c9', ink: '#262a30', title: '#14161a', muted: '#5d636c', pen: '#1f4aa8', red: '#b03f1c', ok: '#1b7542', wip: '#8a5c00', mark: '#ffe17a', grid: 'rgba(44,90,160,.085)', dot: 'rgba(44,60,90,.22)', margin: '#e2a48d', band: '#1d1f23', bandink: '#f2efe7'},
+  dark: {bg: '#16181c', surface: '#1f2227', rule: '#30343b', ink: '#d2d6dc', title: '#eef0f2', muted: '#9aa0aa', pen: '#93b3ff', red: '#f08c6e', ok: '#6fd39b', wip: '#e6b65a', mark: 'rgba(255,212,84,.26)', grid: 'rgba(147,179,255,.06)', dot: 'rgba(200,210,230,.16)', margin: '#6e4638', band: '#0c0d0f', bandink: '#ebe8e2'},
+};
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/* ============================================================ sample content (invented) */
+const E = {no: '014', date: '11 Nov 2026', kind: 'Build note', min: 6, title: 'A kitchen timer that lost four minutes a day', dek: 'Why a cheap chip’s clock drifts, and the 30-cent crystal that fixed it.'};
+const ND = {no: '007', date: '19 Nov 2025', kind: 'Note', min: 2, title: 'A shell alias I use every day', dek: 'The ten most recently changed files, newest first.'};
+const ED = {no: '010', date: '2 Sep 2026', kind: 'Essay', min: 4, title: 'Why I stopped containerising side projects', dek: 'The setup cost more evenings than the projects did.'};
+const LIST = [
+  {n: 14, title: E.title, date: '11 Nov 2026', y: 2026, res: '4 min → 0.4 s a day', go: 'entry'},
+  {n: 13, title: 'Listening in on a heat pump’s serial bus', date: '28 Oct 2026', y: 2026, res: '37 of 52 messages decoded', go: 'entry'},
+  {n: 12, title: 'What 400 runs say about my pace on hills', date: '9 Oct 2026', y: 2026, res: '+9 s/km for each 1% of grade', go: 'entry'},
+  {n: 11, title: 'Reverse-engineering a smart plug, part 2', date: '21 Sep 2026', y: 2026, res: '2 of 4 stages done', go: 'entry'},
+  {n: 10, title: ED.title, date: '2 Sep 2026', y: 2026, res: null, go: 'essay'},
+  {n: 9, title: 'A bike computer from an old phone', date: '14 Aug 2026', y: 2026, res: '3 h battery (needed 6)', go: 'entry'},
+  {n: 8, title: 'Notes on a cheap e-ink price tag', date: '3 Dec 2025', y: 2025, res: 'drew one image, then bricked it', go: 'entry'},
+  {n: 7, title: ND.title, date: '19 Nov 2025', y: 2025, res: null, go: 'note'},
+];
+const RC_NOTE = 'A resistor–capacitor circuit. It is cheap and built into almost every microcontroller, but its frequency moves with temperature and voltage.';
+const XT_NOTE = '32,768 is 2¹⁵. A 15-bit counter overflows exactly once a second, which is why almost every watch uses this odd frequency.';
+const CODE = ['// Trim the clock: it ran 1.7 s/day fast', '#define SKIP_EVERY 66500   // ticks, about 2 s', '', 'rtc_init(RTC_SRC_CRYSTAL_32K, RTC_PRESCALE_1, RTC_IRQ_OVERFLOW | RTC_IRQ_TICK);  // 1 s overflow', '', 'if (++ticks % SKIP_EVERY == 0) {', '    rtc_skip_tick();   // drop one 30.5 µs tick', '}'];
+const NOTE_CODE = [`alias recent='find . -type f -not -path "*/.git/*" -printf "%T@ %p\\n" | sort -rn | head -10 | cut -d" " -f2-'`];
+
+/* ============================================================ charts (colours come from the page palette) */
+function driftChart(w, fs, short) {
+  const h = w < 500 ? 280 : 300, L = w < 500 ? 50 : 58, R = w < 500 ? 92 : 128, Tp = 16, B = 34, pw = w - L - R, ph = h - Tp - B, ymax = 30, top = 2.4;
+  const X = d => L + d / 7 * pw, Y = m => Tp + (top - m) / (top + ymax) * ph;
+  let s = `<svg class="${short ? 'ch-m' : 'ch-d'}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Clock error over 7 days: the RC oscillator falls 28 minutes behind; the crystal gains 12 seconds; the trimmed crystal gains 3 seconds." style="font-family:var(--mono)">`;
+  [0, -15, -30].forEach(g => {
+    const y = Y(g).toFixed(1);
+    s += `<line x1="${L}" x2="${L + pw}" y1="${y}" y2="${y}" style="stroke:var(--rule)" ${g ? 'stroke-dasharray="3 4"' : 'stroke-width="1.5"'}/>`;
+    s += `<text x="${L - 7}" y="${+y + 4}" text-anchor="end" font-size="${fs - 1}" style="fill:var(--muted)">${g ? '−' + (-g) + (short ? '' : ' min') : '0'}</text>`;
+  });
+  for (let d = 0; d <= 7; d++) s += `<text x="${X(d)}" y="${h - 10}" text-anchor="middle" font-size="${fs - 1}" style="fill:var(--muted)">${d === 0 ? (short ? '0' : 'day 0') : d}</text>`;
+  const S = [['red', -4, 3], ['pen', 1.7 / 60, 2.5], ['ok', .4 / 60, 2.5]];
+  S.forEach(([c, r, sw]) => { const pts = []; for (let d = 0; d <= 7; d++) pts.push(X(d).toFixed(1) + ',' + Y(r * d).toFixed(1)); s += `<polyline points="${pts.join(' ')}" fill="none" style="stroke:var(--${c})" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/>`; });
+  const lx = L + pw + 8;
+  s += `<text x="${lx}" y="${(Y(-28) + 5).toFixed(1)}" font-size="${fs}" font-weight="700" style="fill:var(--red)">RC −28 min</text>`;
+  s += `<text x="${lx}" y="${(Y(.2) - 6).toFixed(1)}" font-size="${fs}" font-weight="700" style="fill:var(--pen)">crystal${short ? '' : ' +12 s'}</text>`;
+  s += `<text x="${lx}" y="${(Y(.05) + fs + 3).toFixed(1)}" font-size="${fs}" font-weight="700" style="fill:var(--ok)">+ trim${short ? '' : ' +3 s'}</text>`;
+  if (short) s += `<text x="${L}" y="${Tp - 3}" font-size="${fs - 2}" style="fill:var(--muted)">minutes</text>`;
+  return s + '</svg>';
+}
+const DRIFT = driftChart(640, 13, false) + driftChart(400, 14, true);
+function barChart(w, fs, phone) {
+  const rows = [['Plant-watering bot', 2.5, 1], ['Recipe scaler', 1.5, .5], ['Photo renamer', 2, 1], ['Budget CSV tool', 1, .5], ['Bird-feeder camera', 3, .5], ['Bus-time widget', 1, .5]];
+  const lab = phone ? 0 : 170, x0 = phone ? 4 : lab + 10, x1 = w - 44, sc = (x1 - x0) / 3.5, rh = phone ? 46 : 34, top = 34;
+  const h = top + rows.length * rh + 8;
+  let s = `<svg class="${phone ? 'ch-m' : 'ch-d'}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Evenings per project over one year. Setup and upkeep took 11 evenings in total; building took 4." style="font-family:var(--bfont)">`;
+  s += `<rect x="${x0}" y="6" width="12" height="12" rx="2" style="fill:var(--red)"/><text x="${x0 + 18}" y="16" font-size="${fs - 1}" style="fill:var(--ink)">setup and upkeep</text>`;
+  s += `<rect x="${x0 + 150}" y="6" width="12" height="12" rx="2" style="fill:var(--pen)"/><text x="${x0 + 168}" y="16" font-size="${fs - 1}" style="fill:var(--ink)">building</text>`;
+  rows.forEach(([n, a, b], i) => {
+    const y = top + i * rh + (phone ? 18 : 6);
+    if (phone) s += `<text x="${x0}" y="${y - 5}" font-size="${fs - 1}" style="fill:var(--ink)">${n}</text>`;
+    else s += `<text x="${lab}" y="${y + 15}" text-anchor="end" font-size="${fs - 1}" style="fill:var(--ink)">${n}</text>`;
+    s += `<rect x="${x0}" y="${y}" width="${a * sc}" height="20" style="fill:var(--red)"/><rect x="${x0 + a * sc + 2}" y="${y}" width="${b * sc - 2}" height="20" style="fill:var(--pen)"/>`;
+    s += `<text x="${x0 + (a + b) * sc + 6}" y="${y + 15}" font-size="${fs - 1}" style="fill:var(--muted)">${a + b}</text>`;
+  });
+  return s + '</svg>';
+}
+const BARS = barChart(760, 14, false) + barChart(400, 15, true);
+
+/* ============================================================ shared fragments */
+const h2 = (n, t, id) => `<section id="${id || 's' + n}"><h2 class="h"><span class="sec">§${n}</span>${t}</h2>`;
+const sn = (id, n, text) => `<label class="sn-n" for="${id}">${n}</label><input type="checkbox" class="sn-t" id="${id}" aria-label="Show note ${n}"><span class="sn"><b>${n}</b> ${text}<label class="x" for="${id}">Close</label></span>`;
+const code = (lines, file) => `<div class="code"><div class="ch"><span>${file}</span><button class="wr" type="button" aria-pressed="false">Wrap</button></div><pre><code>${lines.map(l => `<span class="l">${esc(l) || ' '}</span>`).join('')}</code></pre></div>`;
+const DEF = `<dl class="def"><dt>Input</dt><dd>two buttons and a 3 V coin cell</dd><dt>Output</dt><dd>a beep at the set time</dd><dt>Side effects</dt><dd>none: it has no radio</dd></dl>`;
+const LEDE = `<p>My kitchen timer lost four minutes a day, and more when the oven was on. The code was fine. The chip’s built-in clock is only accurate to about 1%. A 32.768 kHz watch crystal and a small trim brought the drift down to under half a second a day.</p>`;
+const S1 = `${h2(1, 'Why does a timer drift at all?')}<p>The chip keeps time with an RC oscillator${sn('n1', 1, RC_NOTE)}, which charges and discharges at a steady rate. The factory sets that rate to within about 1% (<a class="ln" href="#">datasheet, table 32</a>), and it shifts with temperature.</p><p>Mine ran 0.28% slow. That sounds small, but a day has 1,440 minutes, so it lost four of them.</p></section>`;
+const S2T = `${h2(2, 'What fixed it')}<p>A watch crystal vibrates 32,768 times a second${sn('n2', 2, XT_NOTE)}. It is accurate to about 20 parts per million (<a class="ln" href="#">vendor note</a>), which is under 2 seconds a day.</p>`;
+const FIG = `<figure class="fg">${DRIFT}<figcaption><b>Fig. 1</b> Clock error over one week. The RC oscillator (red) falls 28 minutes behind, while the crystal (blue) and the trimmed crystal (green) stay within 12 seconds.</figcaption></figure>`;
+const S2 = S2T + FIG + '</section>';
+const S3 = `${h2(3, 'Trimming the last second')}<p>I logged the timer against a GPS clock for 48 hours. It ran 1.7 s a day fast, so the firmware now skips one crystal tick about every 2 seconds:</p>${code(CODE, 'firmware/rtc_trim.c')}<p><mark>It has stayed within half a second a day since.</mark></p></section>`;
+const SRC = `<ol class="src"><li><a class="ln" href="#"><span>Crystal oscillator basics</span><small>a vendor application note</small></a></li><li><a class="ln" href="#"><span>Temperature drift of on-chip RC oscillators</span><small>a datasheet appendix</small></a></li></ol>`;
+const S4 = `${h2(4, 'Sources')}${SRC}</section>`;
+const COVER = {a: '11 evenings', to: 'of setup, for', b: '4 of building', cap: 'Six side projects, one year', line: 'I spent more evenings on the scaffolding than on the things it held up.'};
+const essayHead = d => `<header class="ehead"><div class="kick">${d.kind}</div><h1>${d.title}</h1><p class="dek">${d.dek}</p><div class="by">${d.date} · ${d.min} min read</div></header>`;
+const ESSAY_BODY = `<p>For two years every side project started the same way: a Dockerfile, a compose file, a dev container, and a CI job that built all of it. Then I counted. Across six projects, setup and upkeep took eleven evenings. Building the things took four.</p>
+<section id="e1"><h2 class="h"><span class="sec">§1</span>Where the evenings went</h2><p>Most of it wasn’t the first setup. It was upkeep: a base image that moved, a volume that broke after an update, a build cache that filled the disk.<sup><a href="#en1">1</a></sup> Each fix was small. Together they were most of the time I had.</p>
+<blockquote class="pull">“The container was the project I worked on most.”</blockquote>
+<figure class="wide">${BARS}<figcaption>Evenings per project over one year. Setup and upkeep (red) took 11 in total; building (blue) took 4.</figcaption></figure></section>
+<section id="e2"><h2 class="h"><span class="sec">§2</span>What I do now</h2><p>A plain virtual environment, a Makefile with three targets, and a README that says which language version to install. When a project gets real users, it gets a container then, not before.<sup><a href="#en2">2</a></sup></p></section>
+<section id="e3"><h2 class="h"><span class="sec">§3</span>What I gave up</h2><p>Reproducible builds from the first day. I miss them about once a year, and that evening is cheaper than the eleven.</p></section>
+<aside class="endnotes"><div class="enl">Notes</div><ol><li id="en1">I logged time for each project in a plain text file, rounded to the nearest half evening.</li><li id="en2">“Real users” here means anyone other than me.</li></ol></aside>`;
+
+/* ============================================================ foundation CSS (shared by every version) */
+const BASE = `*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0}img,svg{max-width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}}`;
+const FOUND = `:root{--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--serif:Charter,"Bitstream Charter","Iowan Old Style","Sitka Text",Cambria,Georgia,serif;--disp:"Iowan Old Style","Bodoni 72",Didot,Charter,Georgia,serif;--pl:5.5rem;--pr:2rem}
+@media(max-width:700px){:root{--pl:1.25rem;--pr:1.25rem}}
+body{background:var(--bg);color:var(--ink);font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+@media(max-width:700px){body{font-size:16.5px}}
+.page{font-family:var(--bfont)}
+.m-note,.m-essay,.m-home{--pl:2rem}
+@media(max-width:700px){.m-note,.m-essay,.m-home{--pl:1.25rem}}
+.wrap{max-width:calc(60rem + var(--pl) + var(--pr));margin:0 auto;padding:0 var(--pr) 2.5rem var(--pl);position:relative}
+.m-note .wrap,.m-essay .wrap,.m-home .wrap{max-width:calc(40rem + var(--pl) + var(--pr))}
+.col{max-width:39rem;min-width:0}
+.m-note .col,.m-essay .col,.m-home .col{max-width:40rem;margin:0 auto}
+a{color:inherit}
+h1,h2,h3{font-family:var(--hfont);color:var(--title);text-wrap:balance}
+h1{font-size:clamp(2.1rem,5.4vw,2.85rem);line-height:1.08;letter-spacing:-.018em;margin:0 0 .75rem;font-weight:680}
+.dek{font-size:1.18rem;color:var(--muted);margin:0 0 1rem;line-height:1.45;text-wrap:pretty}
+.h{position:relative;font-size:1.45rem;line-height:1.25;margin:2.6rem 0 .75rem;font-weight:650}
+section{scroll-margin-top:4rem}
+p{margin:0 0 1.05em;text-wrap:pretty}
+.k{font:12px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.hh{font-size:2rem;margin:.2rem 0 .4rem}
+.intro{color:var(--muted);margin:0 0 1.8rem}
+.stamp{display:inline-block;border:2px solid currentColor;font:700 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:.1rem .45rem;border-radius:3px;transform:rotate(-4deg);color:var(--ok)}
+.st{display:inline-block;font:700 11.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ok);border:1.5px solid currentColor;border-radius:99px;padding:.08rem .55rem;vertical-align:.14em;margin-right:.35rem}
+dl.def{display:grid;grid-template-columns:8.5rem 1fr;margin:1.4rem 0;border-top:1px solid var(--rule);font-size:.97em}
+dl.def dt,dl.def dd{margin:0;padding:.5rem 0;border-bottom:1px solid var(--rule)}
+dl.def dt{font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:.7rem}
+@media(max-width:700px){dl.def{grid-template-columns:1fr}dl.def dt{border-bottom:0;padding:.65rem 0 0}dl.def dd{padding:.1rem 0 .65rem}}
+:not(pre)>code{font:.86em var(--mono);background:var(--surface);padding:.1em .35em;border-radius:4px}
+.code{margin:1.3rem 0;border:1px solid var(--rule);border-radius:8px;background:var(--surface);position:relative;max-width:100%;min-width:0}
+.ch{display:flex;justify-content:space-between;align-items:center;min-height:2.2rem;padding:.2rem .5rem .2rem .9rem;border-bottom:1px solid var(--rule);font:12px var(--mono);color:var(--muted)}
+.wr{display:none;font:12px var(--mono);color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;min-height:32px;padding:0 .7rem;cursor:pointer}
+pre{margin:0;padding:.75rem 0;overflow-x:auto;font:13.5px/1.6 var(--mono);color:var(--ink)}
+.l{display:block;white-space:pre;padding:0 .9rem;min-height:1.6em}
+figure{margin:2rem 0}svg{display:block;width:100%;height:auto}
+.ch-m{display:none}@media(max-width:700px){.ch-d{display:none}.ch-m{display:block}}
+figcaption{font-size:14.5px;color:var(--muted);margin-top:.6rem;line-height:1.5}
+figcaption b{font-family:var(--mono);color:var(--pen);margin-right:.3rem}
+.sn-t{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.sn-n{font:700 11.5px var(--mono);color:var(--pen);vertical-align:super;line-height:0;padding:0 .15rem;cursor:pointer}
+.sn-n:has(+.sn-t:focus-visible){outline:2px solid var(--pen);outline-offset:2px;border-radius:4px}
+.sn{float:right;clear:right;margin-right:-18rem;width:15.5rem;font-size:13.5px;line-height:1.5;color:var(--muted);position:relative;margin-top:.3rem}
+.sn b{font-family:var(--mono);color:var(--pen);margin-right:.2rem}
+.sn .x{display:none}
+@media(max-width:700px){.sn-n{display:inline-grid;place-items:center;min-width:1.75rem;height:1.55rem;padding:0 .3rem;border-radius:6px;background:var(--surface);border:1px solid var(--rule);vertical-align:.12em;line-height:1;margin:0 .15rem;font-size:12px}}
+ol.src{padding-left:1.3rem}
+.src small{color:var(--muted);font-size:.9em}.src small::before{content:" — "}
+.dbtn{font:13px var(--sans);border:1px dashed var(--muted);background:transparent;color:var(--muted);border-radius:6px;padding:.35rem .7rem;cursor:pointer;min-height:36px;margin:0 0 1rem}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 1rem;border:1px solid var(--rule);border-radius:8px;text-decoration:none;color:var(--title);background:var(--surface);font-size:15px}
+.btn:hover{border-color:var(--pen);color:var(--pen)}
+.m-essay{font-size:19px}@media(max-width:700px){.m-essay{font-size:18px}}
+.ehead{text-align:center;margin:2.4rem auto 2rem;max-width:44rem}
+.kick{font:700 12px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--red)}
+.m-essay h1{font-weight:400;font-size:clamp(2.4rem,6.5vw,4.1rem);line-height:1.04;margin:.7rem auto 1rem;max-width:16ch;letter-spacing:-.01em}
+.m-essay .dek{font-style:italic;font-size:1.22rem;max-width:30rem;margin:0 auto}
+.by{font:12.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:1.3rem}
+.m-essay .h{text-align:center;font:700 12.5px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--red);margin:3rem 0 1.3rem}
+.m-essay .h::before{content:"";display:block;width:2.5rem;border-top:1px solid var(--ink);margin:0 auto 1.2rem}
+.m-essay .sec{display:none}
+.pull{font:italic 400 1.85rem/1.2 var(--hfont);text-align:center;margin:2.4rem 0;padding:1.3rem 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);color:var(--title)}
+figure.wide{width:min(58rem,calc(100vw - 2.5rem));position:relative;left:50%;transform:translateX(-50%)}
+.m-essay figcaption{font-style:italic;max-width:40rem;margin:.7rem auto 0}
+sup a{color:var(--red);text-decoration:none;font:700 .62em var(--sans);padding:.2em}
+.endnotes{border-top:1px solid var(--rule);margin-top:3rem;padding-top:1rem;font-size:.82em;color:var(--muted)}
+.enl{font:700 12px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink);margin-bottom:.4rem}
+.endnotes ol{padding-left:1.3rem;margin:0}`;
+
+/* ============================================================ the parts */
+const GROUPS = [
+  {id: 'g1', title: '1 · Foundation', blurb: 'What every page shares: post types, colour mode, paper and type.'},
+  {id: 'g2', title: '2 · Site header and home', blurb: 'The first thing a visitor sees.'},
+  {id: 'g3', title: '3 · Top of a post', blurb: 'Your phone notes were mostly about this area: too many items, too little space.'},
+  {id: 'g4', title: '4 · Inside a post', blurb: 'Headings, notes, links, highlights, code and figures.'},
+  {id: 'g5', title: '5 · End of a post', blurb: 'How a reader leaves.'},
+];
+
+const entryTop = P => `<div class="wrap">${P.header.html('post')}<article class="col">${P.meta.html(E)}${P.result.html()}${LEDE}`;
+
+const PARTS = [
+  {id: 'modes', group: 'g1', title: 'Post types', table: true,
+    what: 'Your reactions split by kind of post: notebook for results, editorial for stories, minimal for simple posts. This decides whether those become fixed post types that share one foundation.',
+    why: 'It matches your three reactions directly, and an agent picks the type from one question (“is there a result? is it a story?”). The three types differ only in which parts they turn on.',
+    variants: [
+      {id: 'three', rec: true, name: 'Three types: Note, Entry, Essay', desc: 'One foundation, three sets of parts.',
+        rows: [['Note', 'Short how-tos and small finds', 'Title, date, text, code. Nothing else.'], ['Entry', 'Builds and fixes with a result', '№ number, result, definition, § sections, margin notes, figures, highlight.'], ['Essay', 'Stories and opinions', 'Serif type, typographic cover, pull quote, wide figures, notes at the end.']]},
+      {id: 'two', name: 'Two types: Entry and Essay', desc: 'Short posts are Entries with the extras left out.',
+        rows: [['Entry', 'Anything with something built or measured', 'Result, definition and numbers are optional, so short posts stay short.'], ['Essay', 'Stories and opinions', 'Serif type, cover, pull quote, wide figures, notes at the end.']]},
+      {id: 'one', name: 'One layout, parts turned on per post', desc: 'No types: each post picks its parts.',
+        rows: [['Any post', 'Everything', 'Each part (result, cover, margin notes, serif…) is switched on per post. The most flexible, but every post makes its own decisions again.']]},
+    ]},
+
+  {id: 'mode', group: 'g1', title: 'Light or dark',
+    what: 'The notebook look you liked is light. The current standard says dark only.',
+    why: 'The palette recipe already has light and dark values, so following the device costs one extra validator pass per post, not a second design.',
+    demo: P => ({mode: 'entry', html: entryTop(P) + `<p>The fix was a 30-cent crystal. <mark>It has stayed within half a second a day since.</mark></p></article></div>`}),
+    variants: [
+      {id: 'system', rec: true, name: 'Follow the device: light and dark', desc: 'Each post’s palette has both sets. The validator checks both.', schemes: ['light', 'dark'], css: ''},
+      {id: 'light', name: 'Light only', desc: 'Paper look everywhere. Simplest to check.', schemes: ['light'], css: ''},
+      {id: 'dark', name: 'Dark only (current standard)', desc: 'What design.md says today.', schemes: ['dark'], css: ''},
+    ]},
+
+  {id: 'paper', group: 'g1', title: 'Paper and margin line',
+    what: 'The graph paper and red margin line. You disliked them in general but liked them on phones (“gives it a notepad-like look”). Applies to Entries and the home page; Notes and Essays stay plain.',
+    why: 'It is the split you described: the notepad feel on a small screen, a calm page on a large one.',
+    demo: P => ({mode: 'entry', html: entryTop(P) + DEF + '</article></div>'}),
+    variants: [
+      {id: 'phone', rec: true, name: 'Grid and margin line on phone, plain on desktop', desc: 'The notepad look only where you liked it.',
+        css: `@media(max-width:700px){body:has(.m-entry),body:has(.m-home){background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px}.m-entry,.m-home{--pl:2.35rem}.m-entry .wrap::before,.m-home .wrap::before{content:"";position:absolute;left:1.15rem;top:0;bottom:0;border-left:1.5px solid var(--margin)}}`},
+      {id: 'plain', name: 'Plain paper everywhere', desc: 'No texture, no line. The calmest.', css: ''},
+      {id: 'dots', name: 'Faint dots everywhere, no line', desc: 'A lighter hint of paper, on every screen size.',
+        css: `body:has(.m-entry),body:has(.m-home){background-image:radial-gradient(var(--dot) 1px,transparent 1.4px);background-size:20px 20px}`},
+    ]},
+
+  {id: 'type', group: 'g1', title: 'Typefaces',
+    what: 'You kept the single sans column (minimal) and serif type for story posts (editorial). Only fonts already on the device are used, so nothing downloads.',
+    why: 'Sans keeps Entries and Notes plain and fast to scan; serif marks an Essay as a different kind of reading.',
+    demo: P => ({mode: 'note', html: `<div class="page m-entry"><div class="wrap" style="padding-top:1.4rem">${P.meta.html(E)}<p>My kitchen timer lost four minutes a day, and more when the oven was on. The code was fine.</p></div></div><div class="page m-essay"><div class="wrap">${essayHead(ED)}<div class="col"><p>For two years every side project started the same way: a Dockerfile, a compose file, a dev container, and a CI job that built all of it.</p></div></div></div>`}),
+    variants: [
+      {id: 'split', rec: true, name: 'Sans for Notes and Entries, serif for Essays', desc: 'Each type reads as what it is.',
+        css: `:root{--bfont:var(--sans);--hfont:var(--sans)}.m-essay{--bfont:var(--serif);--hfont:var(--disp)}`},
+      {id: 'serifheads', name: 'Serif headings everywhere, sans text', desc: 'More character on every post; Essays fully serif.',
+        css: `:root{--bfont:var(--sans);--hfont:var(--serif)}.m-entry,.m-note,.m-home{--hfont:var(--serif)}.m-essay{--bfont:var(--serif);--hfont:var(--disp)}`},
+      {id: 'sans', name: 'Sans everywhere, even Essays', desc: 'One family. Essays differ only by layout.',
+        css: `:root{--bfont:var(--sans);--hfont:var(--sans)}`},
+    ]},
+
+  {id: 'header', group: 'g2', title: 'Site header',
+    what: 'You said the header was too small on phones. All three are larger, with 44 px tap targets.',
+    why: 'One row keeps the post close to the top; the name stays readable and every link is easy to tap.',
+    demo: P => ({mode: 'entry', html: entryTop(P) + '</article></div>'}),
+    variants: [
+      {id: 'row', rec: true, name: 'Name and links on one row', desc: 'Compact, with large tap areas.',
+        html: () => `<header class="sh"><a class="brand" href="#" data-go="home">Tushar Pandey</a><nav><a href="#" data-go="home">Posts</a><a href="#">About</a><a href="#">GitHub</a></nav></header>`,
+        css: `.sh{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.55rem 0;margin-bottom:2rem;border-bottom:1px solid var(--rule)}.brand{font:650 1.15rem var(--sans);text-decoration:none;color:var(--title);min-height:44px;display:inline-flex;align-items:center}.sh nav{display:flex;margin-right:-.6rem}.sh nav a{min-height:44px;display:inline-flex;align-items:center;padding:0 .6rem;text-decoration:none;color:var(--muted);font:16px var(--sans)}.sh nav a:hover,.brand:hover{color:var(--pen)}@media(max-width:700px){.sh nav a{padding:0 .5rem}}`},
+      {id: 'stack', name: 'Large name, links underneath', desc: 'More presence; pushes the post down a little.',
+        html: () => `<header class="sh"><a class="brand" href="#" data-go="home">Tushar Pandey</a><nav><a href="#" data-go="home">Posts</a><a href="#">About</a><a href="#">GitHub</a></nav></header>`,
+        css: `.sh{padding:1.5rem 0 .3rem;margin-bottom:2rem;border-bottom:1px solid var(--rule)}.brand{font:700 1.7rem/1.1 var(--hfont);letter-spacing:-.015em;text-decoration:none;color:var(--title);display:inline-block}.sh nav{display:flex;margin:.3rem 0 0 -.6rem}.sh nav a{min-height:44px;display:inline-flex;align-items:center;padding:0 .6rem;text-decoration:none;color:var(--muted);font:16px var(--sans)}.sh nav a:hover,.brand:hover{color:var(--pen)}`},
+      {id: 'sticky', name: 'Slim bar that stays on top', desc: 'Always reachable; posts show a back arrow.',
+        html: v => `<header class="sh"><a class="brand" href="#" data-go="home">${v === 'post' ? '<span aria-hidden="true">←</span> ' : ''}Tushar Pandey</a><nav><a href="#">About</a><a href="#">GitHub</a></nav></header>`,
+        css: `.sh{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;margin:0 calc(-1*var(--pr)) 2rem calc(-1*var(--pl));padding:.2rem var(--pr) .2rem var(--pl);background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}.brand{font:650 1.08rem var(--sans);text-decoration:none;color:var(--title);min-height:48px;display:inline-flex;align-items:center;gap:.3rem}.sh nav{display:flex;margin-right:-.6rem}.sh nav a{min-height:48px;display:inline-flex;align-items:center;padding:0 .6rem;text-decoration:none;color:var(--muted);font:16px var(--sans)}`},
+    ]},
+
+  {id: 'list', group: 'g2', title: 'Home page post list',
+    what: 'You liked the minimal list and the notebook’s numbered entries. Every row is tappable across its whole width.',
+    why: 'It is your two picks combined and nothing more. The result line (runner-up) is worth it only if most posts have a result.',
+    demo: P => ({mode: 'home', html: homePage(P)}),
+    variants: [
+      {id: 'num', rec: true, name: 'Titles and dates, with entry numbers', desc: 'Minimal list plus № numbers.',
+        html: () => `<ol class="pl">${LIST.map(p => `<li><span class="no">№ ${String(p.n).padStart(3, '0')}</span><a class="pt" href="#" data-go="${p.go}">${p.title}</a><time>${p.date}</time></li>`).join('')}</ol>`,
+        css: `.pl{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}.pl li{position:relative;display:grid;grid-template-columns:4.3rem 1fr auto;gap:.15rem 1rem;align-items:baseline;padding:.85rem 0;border-bottom:1px solid var(--rule)}.no{font:13px var(--mono);color:var(--pen)}.pt{color:var(--title);text-decoration:none;font-weight:600;font-size:1.06rem;line-height:1.35}.pt::after{content:"";position:absolute;inset:0}.pl li:hover .pt{color:var(--pen);text-decoration:underline;text-underline-offset:3px}.pl time{font:13px var(--mono);color:var(--muted);white-space:nowrap}@media(max-width:700px){.pl li{grid-template-columns:1fr auto;padding:.9rem 0}.pl .pt{grid-column:1/-1}.pl .no{grid-row:2}.pl time{grid-row:2;grid-column:2}}`},
+      {id: 'res', name: 'Same, plus the result in one line', desc: 'Shows what each post found, at a glance.',
+        html: () => `<ol class="pl">${LIST.map(p => `<li><span class="no">№ ${String(p.n).padStart(3, '0')}</span><a class="pt" href="#" data-go="${p.go}">${p.title}</a><time>${p.date}</time>${p.res ? `<span class="pr">→ ${p.res}</span>` : ''}</li>`).join('')}</ol>`,
+        css: `.pl{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}.pl li{position:relative;display:grid;grid-template-columns:4.3rem 1fr auto;gap:.15rem 1rem;align-items:baseline;padding:.85rem 0;border-bottom:1px solid var(--rule)}.no{font:13px var(--mono);color:var(--pen)}.pt{color:var(--title);text-decoration:none;font-weight:600;font-size:1.06rem;line-height:1.35}.pt::after{content:"";position:absolute;inset:0}.pl li:hover .pt{color:var(--pen);text-decoration:underline;text-underline-offset:3px}.pl time{font:13px var(--mono);color:var(--muted);white-space:nowrap}.pr{grid-column:2;font:13.5px var(--mono);color:var(--pen)}@media(max-width:700px){.pl li{grid-template-columns:1fr auto;padding:.9rem 0}.pl .pt{grid-column:1/-1}.pl .pr{grid-column:1/-1;grid-row:2}.pl .no{grid-row:3}.pl time{grid-row:3;grid-column:2}}`},
+      {id: 'year', name: 'Grouped by year, no numbers', desc: 'The most minimal: titles under year headings.',
+        html: () => [2026, 2025].map(y => `<h2 class="yr">${y}</h2><ol class="pl">${LIST.filter(p => p.y === y).map(p => `<li><a class="pt" href="#" data-go="${p.go}">${p.title}</a><time>${p.date.replace(/ \d{4}$/, '')}</time></li>`).join('')}</ol>`).join(''),
+        css: `.yr{font:600 13px var(--mono);letter-spacing:.1em;color:var(--muted);margin:1.6rem 0 .3rem}.pl{list-style:none;margin:0;padding:0}.pl li{position:relative;display:flex;justify-content:space-between;gap:1rem;align-items:baseline;padding:.8rem 0;border-bottom:1px solid var(--rule)}.pt{color:var(--title);text-decoration:none;font-weight:600;font-size:1.06rem;line-height:1.35}.pt::after{content:"";position:absolute;inset:0}.pl li:hover .pt{color:var(--pen);text-decoration:underline;text-underline-offset:3px}.pl time{font:13px var(--mono);color:var(--muted);white-space:nowrap}`},
+    ]},
+
+  {id: 'meta', group: 'g3', title: 'Details around the title',
+    what: 'On phones the notebook stacked a back link, number, date, kind and read time above the title. Each version here uses fewer items and more space.',
+    why: 'It keeps one quiet line above the title, so the title comes first; the rest moves below the subtitle, where it doesn’t compete.',
+    demo: P => ({mode: 'entry', html: `<div class="wrap">${P.header.html('post')}<article class="col">${P.meta.html(E)}${LEDE}</article></div>`}),
+    variants: [
+      {id: 'quiet', rec: true, name: 'One short line above; the rest below the subtitle', desc: 'Number and date above, kind and read time below.',
+        html: d => `<div class="eyebrow">${d.no && d.kind !== 'Note' ? '№ ' + d.no + ' · ' : ''}${d.date}</div><h1>${d.title}</h1><p class="dek">${d.dek}</p><div class="byl">${d.kind} · ${d.min} min read</div>`,
+        css: `.eyebrow{font:13.5px var(--mono);letter-spacing:.03em;color:var(--pen);margin:0 0 .8rem}.byl{font:13px var(--mono);color:var(--muted);margin:-.2rem 0 1.6rem}`},
+      {id: 'below', name: 'Title first; all details in one line below', desc: 'Nothing above the title at all.',
+        html: d => `<h1>${d.title}</h1><p class="dek">${d.dek}</p><div class="byl">${d.no && d.kind !== 'Note' ? '№ ' + d.no + ' · ' : ''}${d.kind} · ${d.date} · ${d.min} min</div>`,
+        css: `.byl{font:13px var(--mono);color:var(--muted);margin:0 0 1.6rem;padding:.6rem 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}`},
+      {id: 'tags', name: 'Small tags above, date below', desc: 'Number and kind as tags; scannable.',
+        html: d => `<div class="tags">${d.no && d.kind !== 'Note' ? `<span>№ ${d.no}</span>` : ''}<span>${d.kind}</span><span>${d.min} min</span></div><h1>${d.title}</h1><p class="dek">${d.dek}</p><div class="byl">${d.date}</div>`,
+        css: `.tags{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 .9rem}.tags span{font:12.5px var(--mono);color:var(--muted);border:1px solid var(--rule);border-radius:99px;padding:.15rem .6rem}.tags span:first-child{color:var(--pen);border-color:currentColor}.byl{font:13px var(--mono);color:var(--muted);margin:-.2rem 0 1.6rem}`},
+    ]},
+
+  {id: 'result', group: 'g3', title: 'The result (Entries)',
+    what: 'The answer to “did it work?”, right under the title. Your content rules ask for this before anything else.',
+    why: 'A box marks it as the answer without needing a big design; the stamp gives the notebook character.',
+    demo: P => ({mode: 'entry', html: entryTop(P) + '</article></div>'}),
+    variants: [
+      {id: 'box', rec: true, name: 'Boxed result with a status stamp', desc: 'The notebook’s result box, cleaned up.',
+        html: () => `<div class="res"><div class="rh"><span class="k">Result</span><span class="stamp">works</span></div><p>Drift went from <b>4 minutes</b> to <b>0.4 seconds</b> a day, for a 30-cent part.</p></div>`,
+        css: `.res{border:1.5px solid var(--pen);border-radius:6px;padding:.75rem 1rem .9rem;margin:0 0 1.6rem;background:color-mix(in srgb,var(--surface) 60%,transparent)}.rh{display:flex;justify-content:space-between;align-items:center}.res .k{color:var(--pen);font-weight:700}.res p{margin:.35rem 0 0;font-size:1.1rem;line-height:1.45;color:var(--title)}`},
+      {id: 'line', name: 'One sentence with a status word', desc: 'No box. Lightest.',
+        html: () => `<p class="res"><span class="st">works</span> Drift went from <b>4 minutes</b> to <b>0.4 seconds</b> a day, for a 30-cent part.</p>`,
+        css: `.res{font-size:1.14rem;line-height:1.5;color:var(--title);margin:0 0 1.6rem;padding-left:.9rem;border-left:3px solid var(--ok)}`},
+      {id: 'nums', name: 'Before and after as big numbers', desc: 'For results that are a measured change.',
+        html: () => `<div class="res"><div class="x"><span class="k">Before</span><b>4 min</b><span>lost a day</span></div><div class="arr" aria-hidden="true">→</div><div class="x good"><span class="k">After</span><b>0.4 s</b><span>a day, for a 30-cent part</span></div><span class="stamp">works</span></div>`,
+        css: `.res{display:grid;grid-template-columns:1fr auto 1fr;gap:.4rem 1rem;align-items:center;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:1rem 0;margin:0 0 1.6rem;position:relative}.res .x b{display:block;font:700 2.1rem/1.1 var(--mono);color:var(--red);letter-spacing:-.02em}.res .x.good b{color:var(--ok)}.res .x span:last-child{font-size:14px;color:var(--muted)}.arr{font-size:1.6rem;color:var(--muted)}.res .stamp{position:absolute;right:0;top:.9rem}`},
+    ]},
+
+  {id: 'cover', group: 'g3', title: 'The cover (Essays)',
+    what: 'From editorial: the headline result set as big type, so an Essay needs no image. Essays without a number use the same style with one sentence.',
+    why: 'The band is what made the editorial direction feel like a feature; it costs nothing to load.',
+    demo: P => ({mode: 'essay', html: `<div class="wrap">${P.header.html('post')}${essayHead(ED)}</div>${P.cover.html(COVER)}<div class="wrap"><div class="col"><p>For two years every side project started the same way: a Dockerfile, a compose file, a dev container, and a CI job that built all of it.</p></div></div>`}),
+    variants: [
+      {id: 'band', rec: true, name: 'Dark band, full width', desc: 'The editorial cover.',
+        html: c => `<div class="cover"><span class="big">${c.a}</span><span class="to">${c.to}</span><span class="big">${c.b}</span><span class="cap">${c.cap}</span></div>`,
+        css: `.cover{background:var(--band);color:var(--bandink);text-align:center;padding:3rem 1.25rem;margin:0 0 2.6rem;font-family:var(--hfont)}.cover .big{display:block;font-size:clamp(2.5rem,8vw,4.8rem);line-height:1.02}.cover .to{display:block;font:italic 1.2rem var(--serif);opacity:.75;margin:.45rem 0}.cover .cap{display:block;font:12px var(--sans);letter-spacing:.18em;text-transform:uppercase;opacity:.6;margin-top:1.1rem}`},
+      {id: 'paper', name: 'Big type on the page, between rules', desc: 'Quieter; works in light and dark alike.',
+        html: c => `<div class="wrap"><div class="cover col"><span class="big">${c.a}</span><span class="to">${c.to}</span><span class="big b2">${c.b}</span><span class="cap">${c.cap}</span></div></div>`,
+        css: `.cover{text-align:center;padding:1.8rem 0;margin-bottom:2.4rem;border-top:3px double var(--ink);border-bottom:1px solid var(--ink);font-family:var(--hfont);color:var(--title)}.cover .big{display:block;font-size:clamp(2.4rem,7.5vw,4.2rem);line-height:1.02;color:var(--red)}.cover .b2{color:var(--pen)}.cover .to{display:block;font:italic 1.15rem var(--serif);color:var(--muted);margin:.4rem 0}.cover .cap{display:block;font:12px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:1rem}`},
+      {id: 'line', name: 'One big sentence', desc: 'For essays where no number tells the story.',
+        html: c => `<div class="wrap"><div class="cover col"><p>${c.line}</p></div></div>`,
+        css: `.cover{margin-bottom:2.4rem;padding:1.4rem 0 1.4rem 1.2rem;border-left:4px solid var(--red)}.cover p{margin:0;font:italic 400 clamp(1.6rem,4.6vw,2.3rem)/1.25 var(--hfont);color:var(--title);text-wrap:balance}`},
+    ]},
+
+  {id: 'sec', group: 'g4', title: 'Section headings',
+    what: 'Notebook-style § numbers. Entries only; Notes have plain headings and Essays use their centred style.',
+    why: 'Numbers in the margin give structure without adding a line of clutter on top of each heading.',
+    demo: P => ({mode: 'entry', html: `<div class="wrap"><article class="col" style="padding-top:.2rem">${S1}${S2T}</section></article></div>`}),
+    variants: [
+      {id: 'gutter', rec: true, name: '§ in the margin (desktop), before the heading (phone)', desc: 'The notebook’s numbering.',
+        css: `.sec{font:700 14px var(--mono);color:var(--red);margin-right:.55rem}@media(min-width:701px){.m-entry .sec{position:absolute;left:-5rem;width:4rem;text-align:right;top:.45rem;margin:0}}.m-note .sec{display:none}`},
+      {id: 'kicker', name: 'Small number above the heading', desc: 'Same information, stacked.',
+        css: `.sec{display:block;font:700 12.5px var(--mono);letter-spacing:.08em;color:var(--red);margin-bottom:.25rem}.m-note .sec{display:none}`},
+      {id: 'none', name: 'No numbers', desc: 'Plain headings, like the minimal direction.', css: `.sec{display:none}`},
+    ]},
+
+  {id: 'notes', group: 'g4', title: 'Side notes on a phone',
+    what: 'You kept margin notes. On desktop they always sit in the margin. On a phone there is no margin, so this decides what happens instead. Tap a numbered box to try it.',
+    why: 'Opening the note under the line keeps the reader in place, needs no JavaScript, and closes with a second tap.',
+    demo: P => ({mode: 'entry', html: `<div class="wrap"><article class="col" style="padding-top:.2rem">${S1}${S2T}</section></article></div>`}),
+    variants: [
+      {id: 'inline', rec: true, name: 'Tap to open the note under the line', desc: 'Pure CSS. Tap again to close.',
+        css: `@media(max-width:700px){.sn{display:none}.sn-t:checked+.sn{display:block;float:none;width:auto;margin:.55rem 0 .65rem;padding:.6rem .8rem;border-left:2px solid var(--pen);background:var(--surface);font-size:14.5px;color:var(--ink);border-radius:0 6px 6px 0}}`},
+      {id: 'sheet', name: 'Tap to open a sheet at the bottom', desc: 'The text doesn’t move; the note slides up.',
+        css: `@media(max-width:700px){.sn{display:none}.sn-t:checked+.sn{display:block;position:fixed;left:0;right:0;bottom:0;z-index:30;float:none;width:auto;margin:0;background:var(--surface);border-top:2px solid var(--pen);padding:.9rem 1.25rem 1.3rem;font-size:15px;line-height:1.55;color:var(--ink);box-shadow:0 -12px 30px rgba(0,0,0,.2);animation:up .22s cubic-bezier(.2,0,0,1)}.sn .x{display:flex;justify-content:flex-end;align-items:center;min-height:44px;margin:.3rem 0 -.6rem;font:600 14px var(--sans);color:var(--pen);cursor:pointer}}@keyframes up{from{transform:translateY(100%)}}`},
+      {id: 'open', name: 'Always shown, under the line', desc: 'No tapping, but the text gets longer.',
+        css: `@media(max-width:700px){.sn-n{background:none;border:0;min-width:0;padding:0 .1rem;vertical-align:super;height:auto;font-size:11px}.sn-t{display:none}.sn{display:block;float:none;width:auto;margin:.45rem 0 .55rem;padding-left:.8rem;border-left:2px solid var(--rule);font-size:14.5px}}`},
+    ]},
+
+  {id: 'links', group: 'g4', title: 'Links',
+    what: 'You found links hard to tap. Press “Show tap areas” in each version to see the area that responds to a tap.',
+    why: 'The text looks the same, but each link responds to a taller area; source links become full-width rows that are easy to hit.',
+    demo: P => ({mode: 'entry', html: `<div class="wrap"><article class="col" style="padding-top:1.4rem"><button class="dbtn" data-hit type="button">Show tap areas</button><p>The factory sets the rate to within about 1% (<a class="ln" href="#">datasheet, table 32</a>), and a <a class="ln" href="#">vendor note</a> puts a watch crystal at about 20 ppm. I compared both against a <a class="ln" href="#">GPS clock</a> for two days.</p>${S4}</article></div>`}),
+    variants: [
+      {id: 'hit', rec: true, name: 'Taller tap area; sources as full-width rows', desc: 'Looks the same, much easier to tap.',
+        css: `a.ln{color:var(--pen);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.2em;padding:.4em .12em;margin:-.4em -.12em;border-radius:4px}a.ln:hover{text-decoration-thickness:2.5px}.hit a.ln{background:color-mix(in srgb,#ff2d6f 18%,transparent)}ol.src{list-style:none;padding:0;margin:0;border-top:1px solid var(--rule);counter-reset:s}.src li{border-bottom:1px solid var(--rule)}.src a.ln{display:flex;flex-direction:column;justify-content:center;min-height:56px;padding:.55rem 1.6rem .55rem 0;margin:0;text-decoration:none;position:relative}.src a.ln::after{content:"↗";position:absolute;right:.2rem;top:50%;transform:translateY(-50%);color:var(--muted)}.src a.ln span{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.2em}.src small{display:block;color:var(--muted)}.src small::before{content:none}`},
+      {id: 'thick', name: 'Thicker underline only', desc: 'Easier to see, same tap area as now.',
+        css: `a.ln{color:var(--pen);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}.hit a.ln{background:color-mix(in srgb,#ff2d6f 18%,transparent)}`},
+      {id: 'tint', name: 'Tinted background, no underline', desc: 'Links look like small buttons.',
+        css: `a.ln{color:var(--pen);text-decoration:none;background:color-mix(in srgb,var(--pen) 11%,transparent);padding:.12em .35em;border-radius:5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}a.ln:hover{background:color-mix(in srgb,var(--pen) 20%,transparent)}.hit a.ln{outline:2px solid color-mix(in srgb,#ff2d6f 60%,transparent)}`},
+    ]},
+
+  {id: 'mark', group: 'g4', title: 'Highlighter',
+    what: 'You kept the highlighter-pen mark. An animated sweep was already accepted in the earlier spec (item 6).',
+    why: 'The sweep draws the eye once, when the sentence arrives on screen, then stays still. Reduced-motion users see it already drawn.',
+    demo: P => ({mode: 'entry', html: `<div class="wrap"><article class="col" style="padding-top:1.4rem"><button class="dbtn" data-replay type="button">Replay</button><p>I logged the timer against a GPS clock for 48 hours, and trimmed the firmware to match. <mark>It has stayed within half a second a day since.</mark> The whole fix cost thirty cents.</p></article></div>`}),
+    variants: [
+      {id: 'sweep', rec: true, name: 'Marker stroke that draws in once', desc: 'Sweeps in when the line reaches the screen.',
+        css: `mark{color:inherit;background:linear-gradient(100deg,transparent .12em,var(--mark) .3em,var(--mark) 96%,transparent) no-repeat 0 0/100% 100%;padding:0 .2em;-webkit-box-decoration-break:clone;box-decoration-break:clone}.js mark{background-size:0% 100%;transition:background-size .8s cubic-bezier(.2,0,0,1) .1s}.js mark.on{background-size:100% 100%}`},
+      {id: 'static', name: 'Marker stroke, always shown', desc: 'Same look, no motion.',
+        css: `mark{color:inherit;background:linear-gradient(100deg,transparent .12em,var(--mark) .3em,var(--mark) 96%,transparent);padding:0 .2em;-webkit-box-decoration-break:clone;box-decoration-break:clone}`},
+      {id: 'under', name: 'Low band, like an underline', desc: 'Lighter; text stays fully on paper.',
+        css: `mark{color:inherit;background:linear-gradient(transparent 56%,var(--mark) 56%,var(--mark) 94%,transparent 94%);padding:0 .1em}`},
+    ]},
+
+  {id: 'code', group: 'g4', title: 'Code blocks',
+    what: 'Code overflowed on your phone. In all three the page itself never scrolls sideways. The sample has one long line.',
+    why: 'Code stays exactly as written (no surprise line breaks), and on phones it uses the full screen width. A fade on the right shows there is more.',
+    demo: P => ({mode: 'entry', html: `<div class="wrap"><article class="col" style="padding-top:.2rem">${S3}</article></div>`}),
+    variants: [
+      {id: 'scroll', rec: true, name: 'Scrolls inside its box, full width on phone', desc: 'A fade on the right edge shows there is more.',
+        css: `@media(max-width:700px){.code{margin-left:calc(-1*var(--pl));margin-right:calc(-1*var(--pr));border-radius:0;border-left:0;border-right:0}.code .l{padding:0 var(--pr) 0 var(--pl)}.ch{padding-left:var(--pl)}}.code::after{content:"";position:absolute;right:0;top:2.3rem;bottom:0;width:2.4rem;background:linear-gradient(90deg,transparent,var(--surface));pointer-events:none;opacity:0;transition:opacity .2s}.code.more::after{opacity:1}`},
+      {id: 'wrap', name: 'Long lines wrap on phone', desc: 'No sideways scrolling, but lines break where the author didn’t.',
+        css: `@media(max-width:700px){.l{white-space:pre-wrap;overflow-wrap:anywhere;padding-left:2.3rem;text-indent:-1.4rem}}`},
+      {id: 'toggle', name: 'Scrolls, with a Wrap button', desc: 'Reader chooses. Needs a little JavaScript.',
+        css: `.wr{display:inline-flex;align-items:center}.code.wrapped .l{white-space:pre-wrap;overflow-wrap:anywhere;padding-left:2.3rem;text-indent:-1.4rem}.code::after{content:"";position:absolute;right:0;top:2.3rem;bottom:0;width:2.4rem;background:linear-gradient(90deg,transparent,var(--surface));pointer-events:none;opacity:0;transition:opacity .2s}.code.more::after{opacity:1}`},
+    ]},
+
+  {id: 'fig', group: 'g4', title: 'Figures (Entries)',
+    what: 'Charts and diagrams in Entries. Essays always use wide figures (your editorial pick). Look at this one on Desktop; on phones all three are the same.',
+    why: 'The caption beside the chart, like the margin notes, keeps the chart at reading size and uses the margin you already have.',
+    demo: P => ({mode: 'entry', html: `<div class="wrap"><article class="col" style="padding-top:.2rem">${S2}</article></div>`}),
+    variants: [
+      {id: 'margin', rec: true, name: 'Column width, caption in the margin', desc: 'Matches the margin notes.',
+        css: `@media(min-width:701px){.m-entry .fg{position:relative}.m-entry .fg figcaption{position:absolute;left:calc(100% + 2rem);top:0;width:15rem;font-size:13.5px;margin:0}}`},
+      {id: 'wide', name: 'Wider than the text, caption below', desc: 'More room for detailed charts.',
+        css: `@media(min-width:701px){.m-entry .fg{width:min(56rem,calc(100vw - var(--pl) - var(--pr)))}}`},
+      {id: 'below', name: 'Column width, caption below', desc: 'The simplest.', css: ''},
+    ]},
+
+  {id: 'end', group: 'g5', title: 'End of a post',
+    what: 'Your rule says every post ends with “Back to top · All posts”. These are three ways to show it, with tap-sized targets.',
+    why: 'Two clear buttons are easy to hit with a thumb, and the “End of № 014” line finishes the notebook feel.',
+    demo: P => ({mode: 'entry', html: `<div class="wrap"><article class="col" style="padding-top:.2rem">${S4}${P.end.html(E)}</article></div>`}),
+    variants: [
+      {id: 'buttons', rec: true, name: 'End line and two buttons', desc: 'Back to top and All posts.',
+        html: d => `<footer class="endr"><span class="k">End of ${d.kind === 'Note' ? 'note' : d.kind === 'Essay' ? 'essay' : '№ ' + d.no}</span><div><a class="btn" href="#">↑ Back to top</a><a class="btn" href="#" data-go="home">All posts</a></div></footer>`,
+        css: `.endr{margin-top:3rem;padding-top:1rem;border-top:1px dashed var(--rule);display:flex;flex-wrap:wrap;gap:.8rem 1rem;justify-content:space-between;align-items:center}.endr div{display:flex;gap:.6rem}`},
+      {id: 'prev', name: 'Previous post as a card, plus the two links', desc: 'Gives readers somewhere to go next.',
+        html: d => `<footer class="endp"><a class="pc" href="#" data-go="home"><span class="k">← Previous${d.kind === 'Note' ? '' : ' · № 013'}</span><span class="pt2">Listening in on a heat pump’s serial bus</span></a><div class="row"><a class="btn" href="#">↑ Back to top</a><a class="btn" href="#" data-go="home">All posts</a></div></footer>`,
+        css: `.endp{margin-top:3rem;padding-top:1.2rem;border-top:1px solid var(--rule)}.pc{display:block;text-decoration:none;border:1px solid var(--rule);border-radius:10px;padding:.8rem 1rem;background:var(--surface)}.pc:hover{border-color:var(--pen)}.pt2{display:block;color:var(--title);font-weight:600;margin-top:.2rem}.endp .row{display:flex;gap:.6rem;margin-top:.8rem}`},
+      {id: 'plain', name: 'One line of text links', desc: 'The current standard.',
+        html: () => `<p class="endl"><a class="ln" href="#">Back to top</a> · <a class="ln" href="#" data-go="home">All posts</a></p>`,
+        css: `.endl{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule)}`},
+    ]},
+];
+const PMAP = Object.fromEntries(PARTS.map(p => [p.id, p]));
+
+/* ============================================================ pages built from picks */
+function homePage(P) { return `<div class="wrap">${P.header.html('home')}<main class="col"><h1 class="hh">Posts</h1><p class="intro">Things I built or took apart, written up while they were fresh.</p>${P.list.html()}</main></div>`; }
+const PAGES = {
+  home: P => ({mode: 'home', html: homePage(P)}),
+  note: P => ({mode: 'note', html: `<div class="wrap">${P.header.html('post')}<article class="col">${P.meta.html(ND)}<p>Most of my terminal time goes on finding the file I just edited. This alias lists the ten most recently changed files under the current folder, newest first:</p>${code(NOTE_CODE, '~/.zshrc')}<p>It needs GNU <code>find</code>. On a Mac, install findutils and change <code>find</code> to <code>gfind</code>.</p><p>That’s all. It saves a few seconds, many times a day.</p>${P.end.html(ND)}</article></div>`}),
+  entry: P => ({mode: 'entry', html: entryTop(P) + DEF + S1 + S2 + S3 + S4 + P.end.html(E) + '</article></div>'}),
+  essay: P => ({mode: 'essay', html: `<div class="wrap">${P.header.html('post')}${essayHead(ED)}</div>${P.cover.html(COVER)}<div class="wrap"><article class="col">${ESSAY_BODY}${P.end.html(ED)}</article></div>`}),
+};
+
+/* ============================================================ frame document */
+function frameJS() {
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a'); if (!a) return;
+    e.preventDefault();
+    const h = a.getAttribute('href') || '';
+    if (a.dataset.go) parent.postMessage({go: a.dataset.go}, '*');
+    else if (h.length > 1 && h[0] === '#') { const t = document.getElementById(h.slice(1)); t && t.scrollIntoView({behavior: 'smooth', block: 'start'}); }
+    else if (h === '#' && /top/i.test(a.textContent)) scrollTo({top: 0, behavior: 'smooth'});
+  });
+  const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('on'); io.unobserve(x.target); } }), {threshold: .6});
+  document.querySelectorAll('mark').forEach(m => io.observe(m));
+  document.querySelectorAll('[data-replay]').forEach(b => b.onclick = () => document.querySelectorAll('mark').forEach(m => { m.style.transition = 'none'; m.classList.remove('on'); void m.offsetWidth; m.style.transition = ''; m.classList.add('on'); }));
+  document.querySelectorAll('[data-hit]').forEach(b => b.onclick = () => { document.body.classList.toggle('hit'); b.textContent = document.body.classList.contains('hit') ? 'Hide tap areas' : 'Show tap areas'; });
+  document.querySelectorAll('.code').forEach(c => {
+    const p = c.querySelector('pre'), f = () => c.classList.toggle('more', p.scrollWidth - p.clientWidth - p.scrollLeft > 4);
+    p.addEventListener('scroll', f, {passive: true}); addEventListener('resize', f); f();
+    const b = c.querySelector('.wr');
+    b.onclick = () => { const on = c.classList.toggle('wrapped'); b.textContent = on ? 'Scroll' : 'Wrap'; b.setAttribute('aria-pressed', on); f(); };
+  });
+}
+function buildDoc(P, page, scheme) {
+  const pal = PAL[scheme];
+  const vars = ':root{' + Object.entries(pal).map(([k, v]) => `--${k}:${v}`).join(';') + `;color-scheme:${scheme}}`;
+  const css = BASE + vars + FOUND + PARTS.map(p => (P[p.id].css || '')).join('\n');
+  return `<!DOCTYPE html><html lang="en" class="js"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style></head><body><div class="page m-${page.mode}">${page.html}</div><script>(${frameJS.toString()})();<\/script></body></html>`;
+}
+
+/* ============================================================ state */
+const KEY = 'blog-parts-v1';
+const recOf = p => p.variants.find(v => v.rec).id;
+const S = Object.assign({pick: {}, notes: {}, dev: 'phone', tab: 'entry', pdev: 'phone', scheme: 'light', gnote: ''}, JSON.parse(localStorage.getItem(KEY) || '{}'));
+PARTS.forEach(p => { if (!p.variants.some(v => v.id === S.pick[p.id])) S.pick[p.id] = recOf(p); });
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const vOf = (pid, vid) => PMAP[pid].variants.find(v => v.id === vid);
+function picks(over) { const P = {}; PARTS.forEach(p => P[p.id] = vOf(p.id, S.pick[p.id])); return Object.assign(P, over || {}); }
+const defScheme = P => P.mode.schemes.includes(S.scheme) ? S.scheme : P.mode.schemes[0];
+
+/* ============================================================ build the page */
+const $ = id => document.getElementById(id);
+$('jump').innerHTML = GROUPS.map(g => `<a href="#${g.id}">${g.title.replace(/^\d · /, '')}</a>`).join('') + '<a href="#all"><b>Everything together</b></a>';
+$('groups').innerHTML = GROUPS.map(g => `<section class="group" id="${g.id}"><h2>${g.title}</h2><p>${g.blurb}</p>${PARTS.filter(p => p.group === g.id).map(p => partHTML(p)).join('')}</section>`).join('');
+function partHTML(p) {
+  const n = PARTS.indexOf(p) + 1;
+  return `<section class="part" id="p-${p.id}" data-p="${p.id}"><h3><span class="pn">${String(n).padStart(2, '0')}</span>${p.title}</h3><p class="what">${p.what}</p><p class="why"><b>Why my pick:</b> ${p.why}</p>
+  <div class="cards">${p.variants.map(v => `<div class="card" data-v="${v.id}"><button class="pick" type="button" aria-pressed="false"><span class="dot" aria-hidden="true"></span><span class="nm">${v.name}</span>${v.rec ? '<span class="rec">My pick</span>' : ''}</button>${p.table ? `<div class="tbl">${v.rows.map(r => `<div><b>${r[0]}</b><span><i>${r[1]}</i>${r[2]}</span></div>`).join('')}</div>` : '<div class="fr"></div>'}<div class="cf"><p>${v.desc}</p>${p.table ? '' : '<button class="enl" type="button">Enlarge</button>'}</div></div>`).join('')}</div>
+  <textarea data-note="${p.id}" rows="1" placeholder="Notes on ${p.title.toLowerCase()} (optional)"></textarea></section>`;
+}
+
+const W = {phone: 390, desktop: 1200}, CAP = 660;
+function fitOne(fh, f, cw) {
+  const w = W[f.dataset.dev], s = Math.min(1, cw / w), h = +f.dataset.h || 500, fhH = Math.min(h, Math.round(CAP / s));
+  f.style.width = w + 'px'; f.style.height = fhH + 'px'; f.style.transform = `scale(${s})`;
+  fh.style.width = Math.floor(w * s) + 'px'; fh.style.height = Math.ceil(fhH * s) + 'px';
+}
+function makeFrame(container, docStr, dev, label, capW) {
+  const fh = document.createElement('div'); fh.className = 'fh';
+  const f = document.createElement('iframe'); f.title = label; f.dataset.dev = dev; f.style.height = '60px'; f.style.width = W[dev] + 'px';
+  fh.appendChild(f);
+  container.appendChild(fh);
+  const cw = () => capW ? capW() : container.clientWidth;
+  fitOne(fh, f, cw());
+  f.onload = () => { f.dataset.h = f.contentDocument.documentElement.scrollHeight; fitOne(fh, f, cw()); };
+  f.srcdoc = docStr;
+  return {fh, f};
+}
+function variantDocs(p, v) {
+  const P = picks({[p.id]: v});
+  const page = p.demo(P);
+  const schemes = p.id === 'mode' ? v.schemes : [defScheme(P)];
+  return schemes.map(s => ({s, doc: buildDoc(P, page, s)}));
+}
+function renderPart(p) {
+  if (p.table) return;
+  const sec = $('p-' + p.id);
+  p.variants.forEach(v => {
+    const fr = sec.querySelector(`.card[data-v="${v.id}"] .fr`);
+    fr.innerHTML = '';
+    variantDocs(p, v).forEach(({s, doc}, i, arr) => {
+      const {fh} = makeFrame(fr, doc, S.dev, `${p.title}: ${v.name}`);
+      if (arr.length > 1) fh.insertAdjacentHTML('afterbegin', `<span class="sch">${s}</span>`);
+    });
+  });
+  p.dirty = false;
+}
+function syncCards() {
+  PARTS.forEach(p => document.querySelectorAll(`#p-${p.id} .card`).forEach(c => { const on = c.dataset.v === S.pick[p.id]; c.classList.toggle('on', on); c.querySelector('.pick').setAttribute('aria-pressed', on); }));
+  const changed = PARTS.filter(p => S.pick[p.id] !== recOf(p)).length;
+  $('count').textContent = changed ? `${changed} changed from my picks` : 'all on my picks';
+}
+
+const visible = new Set();
+const io = new IntersectionObserver(es => es.forEach(e => {
+  const p = PMAP[e.target.dataset.p];
+  if (e.isIntersecting) { visible.add(p); if (p.dirty !== false) renderPart(p); } else visible.delete(p);
+}), {rootMargin: '700px 0px'});
+document.querySelectorAll('.part').forEach(s => io.observe(s));
+function invalidate(except) { PARTS.forEach(p => { if (p !== except) { p.dirty = true; if (visible.has(p)) renderPart(p); } }); }
+
+document.querySelectorAll('.part').forEach(sec => {
+  const p = PMAP[sec.dataset.p];
+  sec.querySelectorAll('.card').forEach(c => {
+    c.querySelector('.pick').onclick = () => { S.pick[p.id] = c.dataset.v; save(); syncCards(); invalidate(p); renderAll(); };
+    const en = c.querySelector('.enl'); if (en) en.onclick = () => openBig(p, vOf(p.id, c.dataset.v));
+  });
+  const ta = sec.querySelector('textarea'); ta.value = S.notes[p.id] || ''; ta.oninput = () => { S.notes[p.id] = ta.value; save(); };
+});
+let rz; new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => document.querySelectorAll('.fr .fh').forEach(fh => fitOne(fh, fh.querySelector('iframe'), fh.parentElement.clientWidth)), 80); }).observe($('groups'));
+
+document.querySelectorAll('#dev button').forEach(b => b.onclick = () => { S.dev = b.dataset.d; save(); syncBar(); invalidate(null); });
+function syncBar() { document.querySelectorAll('#dev button').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === S.dev)); }
+$('reset').onclick = () => { PARTS.forEach(p => S.pick[p.id] = recOf(p)); save(); syncCards(); invalidate(null); renderAll(); };
+
+/* enlarge */
+const big = $('big');
+function openBig(p, v) {
+  $('bigt').textContent = `${p.title}: ${v.name} (${S.dev})`;
+  const box = $('bigs'); box.innerHTML = '';
+  big.showModal();
+  const docs = variantDocs(p, v);
+  const capW = () => docs.length > 1 ? (box.clientWidth - 8) / 2 : box.clientWidth;
+  if (docs.length > 1) box.style.gridTemplateColumns = '1fr 1fr'; else box.style.gridTemplateColumns = '';
+  docs.forEach(({doc}) => {
+    const {fh, f} = makeFrame(box, doc, S.dev, v.name, capW);
+    f.onload = () => { const w = W[S.dev], s = Math.min(1, capW() / w), H = box.clientHeight; f.dataset.h = 0; f.style.width = w + 'px'; f.style.height = Math.round(H / s) + 'px'; f.style.transform = `scale(${s})`; fh.style.width = Math.floor(w * s) + 'px'; fh.style.height = H + 'px'; };
+  });
+}
+$('bigx').onclick = () => big.close();
+
+/* ============================================================ everything together */
+const frame = $('frame'), stage = $('stage'), holder = $('holder');
+function tabs() {
+  const m = S.pick.modes;
+  return m === 'three' ? [['home', 'Home'], ['note', 'Note'], ['entry', 'Entry'], ['essay', 'Essay']] : m === 'two' ? [['home', 'Home'], ['note', 'Short Entry'], ['entry', 'Entry'], ['essay', 'Essay']] : [['home', 'Home'], ['note', 'Short post'], ['entry', 'Result post'], ['essay', 'Story post']];
+}
+function assembled() {
+  const P = picks(), page = PAGES[S.tab](P);
+  if (S.pick.modes !== 'three' && S.tab === 'note') page.mode = 'entry';
+  if (S.pick.modes === 'one' && S.tab === 'essay') page.mode = 'entry';
+  return buildDoc(P, page, defScheme(P));
+}
+function fit() {
+  const w = stage.clientWidth, H = Math.round(Math.min(900, Math.max(540, innerHeight * .82)));
+  stage.style.height = H + 'px';
+  if (S.pdev === 'desktop') {
+    stage.classList.remove('phone'); holder.className = ''; Object.assign(holder.style, {width: '', height: ''});
+    const s = Math.min(1, w / 1280);
+    Object.assign(frame.style, {width: '1280px', height: Math.round(H / s) + 'px', transform: `scale(${s})`});
+  } else {
+    stage.classList.add('phone'); holder.className = 'bezel';
+    const s = Math.min(1, (w - 40) / 410), fh = Math.round((H - 48) / s);
+    Object.assign(frame.style, {width: '390px', height: fh + 'px', transform: s < 1 ? `scale(${s})` : 'none'});
+    Object.assign(holder.style, {width: Math.round(410 * s) + 'px', height: Math.round((fh + 20) * s) + 'px'});
+  }
+}
+function renderAll() {
+  if (!tabs().some(t => t[0] === S.tab)) S.tab = 'entry';
+  $('ptab').innerHTML = tabs().map(([k, l]) => `<button data-t="${k}" aria-pressed="${k === S.tab}">${l}</button>`).join('');
+  $('ptab').querySelectorAll('button').forEach(b => b.onclick = () => { S.tab = b.dataset.t; save(); renderAll(); });
+  document.querySelectorAll('#pdev button').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === S.pdev));
+  const P = picks(), sch = defScheme(P);
+  $('psch').style.display = P.mode.schemes.length > 1 ? '' : 'none';
+  document.querySelectorAll('#psch button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === sch));
+  frame.srcdoc = assembled();
+  fit();
+}
+document.querySelectorAll('#pdev button').forEach(b => b.onclick = () => { S.pdev = b.dataset.d; save(); renderAll(); });
+document.querySelectorAll('#psch button').forEach(b => b.onclick = () => { S.scheme = b.dataset.s; save(); renderAll(); invalidate(null); });
+addEventListener('message', e => {
+  if (e.source !== frame.contentWindow || !e.data) return;
+  const g = e.data.go; if (g === 'home' || g === 'note' || g === 'entry' || g === 'essay') { S.tab = g; save(); renderAll(); }
+});
+new ResizeObserver(fit).observe(stage);
+$('gnote').value = S.gnote; $('gnote').oninput = e => { S.gnote = e.target.value; save(); };
+
+/* ============================================================ export */
+function markdown() {
+  const out = ['# Design parts: picks', '', 'Exported ' + new Date().toISOString().slice(0, 10), ''];
+  GROUPS.forEach(g => {
+    out.push('## ' + g.title.replace(/^\d · /, ''));
+    PARTS.filter(p => p.group === g.id).forEach(p => {
+      const v = vOf(p.id, S.pick[p.id]);
+      out.push(`- **${p.title}:** ${v.name}${v.rec ? ' (my pick)' : ` (changed; my pick was: ${vOf(p.id, recOf(p)).name})`}`);
+      if ((S.notes[p.id] || '').trim()) out.push('  - Notes: ' + S.notes[p.id].trim().replace(/\n+/g, ' / '));
+    });
+    out.push('');
+  });
+  if (S.gnote.trim()) out.push('## Overall notes', S.gnote.trim(), '');
+  return out.join('\n');
+}
+const dlg = $('dlg');
+[$('export'), $('export2')].forEach(b => b.onclick = () => { $('md').value = markdown(); $('copy').textContent = 'Copy'; dlg.showModal(); });
+$('close').onclick = () => dlg.close();
+$('copy').onclick = async () => { const t = $('md'); try { await navigator.clipboard.writeText(t.value); } catch { t.select(); document.execCommand('copy'); } $('copy').textContent = 'Copied'; };
+
+syncBar(); syncCards(); renderAll();
+</script>
+</body>
+</html>

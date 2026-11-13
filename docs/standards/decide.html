@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blog standards — see the options</title>
+<style>
+:root {
+  --bg: #12100c; --surface: #1a1712; --line: #353028; --line-strong: #6f6656;
+  --ink: #d9ccb6; --title: #efe4d2; --muted: #9a8e7a; --accent: #d8b46a; --link: #8fb7d9;
+  --ok: #7ec98b; --warn: #d9b35c; --bad: #e27270;
+  --r: 12px; --r-sm: 8px;
+  --sans: ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16.5px/1.55 var(--sans); }
+main { max-width: 60rem; margin: 0 auto; padding: 1.5rem 1.15rem 6rem; }
+h1 { color: var(--title); font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.15; margin: .4rem 0 .5rem; text-wrap: balance; }
+h2 { color: var(--accent); font-size: 1.3rem; margin: 0; line-height: 1.3; }
+p { margin: 0 0 .8rem; text-wrap: pretty; }
+a { color: var(--link); }
+.meta { color: var(--muted); font: .72rem var(--mono); letter-spacing: .07em; text-transform: uppercase; }
+.lede { color: var(--muted); max-width: 44rem; }
+button { font: inherit; font-size: .86rem; color: var(--title); background: var(--surface); border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm); padding: .45rem .75rem; min-height: 38px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+
+.bar { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+.bar-in { max-width: 60rem; margin: 0 auto; padding: .55rem 1.15rem; display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; }
+.bar nav { display: flex; gap: .2rem .9rem; flex-wrap: wrap; flex: 1; font-size: .84rem; }
+.bar nav a { color: var(--muted); text-decoration: none; } .bar nav a:hover { color: var(--title); }
+
+/* decision block */
+.d { margin: 2.6rem 0 0; padding-top: 1.6rem; border-top: 1px solid var(--line); scroll-margin-top: 4rem; }
+.d-head { display: flex; gap: .4rem 1rem; align-items: baseline; justify-content: space-between; flex-wrap: wrap; }
+.d-q { margin: .35rem 0 .8rem; max-width: 46rem; }
+.choice { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--r-sm); overflow: hidden; margin: 0 0 .5rem; flex-wrap: wrap; }
+.choice label { padding: .45rem .8rem; cursor: pointer; font-size: .88rem; display: flex; gap: .4rem; align-items: center; min-height: 38px; }
+.choice label + label { border-left: 1px solid var(--line-strong); }
+.choice input { position: absolute; opacity: 0; pointer-events: none; }
+.choice label:has(input:checked) { background: var(--accent); color: var(--bg); }
+.choice label:has(input:focus-visible) { outline: 2px solid var(--link); outline-offset: -2px; }
+.choice .tag { font: .62rem var(--mono); letter-spacing: .07em; text-transform: uppercase; opacity: .8; }
+.what { font-size: .9rem; color: var(--muted); margin: 0 0 .9rem; max-width: 46rem; min-height: 1.4em; }
+.what b { color: var(--ink); font-weight: 600; }
+.art { background: #0b0a08; border: 1px solid var(--line); border-radius: var(--r); padding: 1rem; position: relative; overflow: hidden; }
+.art-note { font-size: .8rem; color: var(--muted); margin: .6rem 0 0; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .9rem; }
+
+/* ---------------- mini page (rendered with a palette) */
+.mini { border-radius: 10px; padding: 1rem 1.05rem; border: 1px solid; font-size: 15px; line-height: 1.55; transition: background .26s var(--ease), color .26s var(--ease); }
+.mini .m-meta { font: .66rem var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.mini .m-h1 { font-size: 1.35rem; line-height: 1.12; font-weight: 650; margin: .25rem 0; text-wrap: balance; }
+.mini .m-sub { margin: 0 0 .6rem; }
+.mini p { margin: 0 0 .6rem; }
+.mini .m-card { border-radius: 8px; padding: .55rem .7rem; font-size: .88rem; border: 1px solid; }
+.mini a { text-decoration-thickness: 1px; text-underline-offset: .16em; }
+
+/* ---------------- index demo */
+.ix { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 1.4rem; align-items: start; }
+.ix.nopanel { grid-template-columns: 1fr; }
+.ix.nopanel .ix-panel { display: none; }
+@media (max-width: 760px) { .ix { grid-template-columns: 1fr; } .ix-panel { display: none; } }
+.ix ul { list-style: none; margin: 0; padding: 0; }
+.ix li { border-bottom: 1px solid var(--line); }
+.ix li a { display: block; padding: .7rem .2rem; text-decoration: none; min-height: 44px; }
+.ix .t { color: var(--title); font-weight: 600; display: block; line-height: 1.3; }
+.ix .s { color: var(--muted); font-size: .88rem; display: block; }
+.ix .m { color: var(--muted); font: .66rem var(--mono); letter-spacing: .07em; text-transform: uppercase; display: block; margin-top: .2rem; font-variant-numeric: tabular-nums; }
+.ix li a:hover .t, .ix li a:focus-visible .t { color: var(--accent); }
+.ix-panel { position: sticky; top: 4.5rem; aspect-ratio: 1200 / 630; border-radius: 10px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); }
+.ix-panel > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; clip-path: inset(0 0 100% 0); opacity: 0;
+  transition: clip-path var(--t2, 180ms) var(--ease), opacity var(--t2, 180ms) var(--ease); }
+.ix-panel > .on { clip-path: inset(0); opacity: 1; }
+.ix-panel .ph { display: grid; place-items: center; font: .8rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); background: var(--surface); }
+.ix-panel .ph b { display: block; color: var(--accent); font-size: 1.1rem; letter-spacing: .02em; text-transform: none; font-family: var(--sans); margin-top: .3rem; text-align: center; padding: 0 1rem; }
+.ix-panel .idle { display: grid; place-items: center; color: var(--muted); font-size: .8rem; clip-path: none; opacity: 1; }
+
+/* ---------------- prose demo: underline, reveal, highlight */
+.prose { max-width: 40rem; font-size: 16.5px; line-height: 1.62; }
+.prose p { margin: 0 0 1rem; }
+.prose a.u { color: var(--link); text-decoration: none;
+  background: linear-gradient(var(--link), var(--link)) 0 100% / 0 2px no-repeat,
+              linear-gradient(color-mix(in srgb, var(--link) 45%, transparent), color-mix(in srgb, var(--link) 45%, transparent)) 0 100% / 100% 1px no-repeat;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; padding-bottom: .08em;
+  transition: background-size var(--t1, 120ms) var(--ease); }
+.prose a.u:hover, .prose a.u:focus-visible { background-size: 100% 2px, 100% 1px; }
+button.rv { all: unset; color: var(--ink); cursor: help; border-bottom: 1px dotted var(--link); }
+button.rv:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 2px; }
+.rv-card { margin: 0; inset: auto; position: fixed; max-width: min(22rem, calc(100vw - 2rem)); padding: .7rem .8rem; font-size: .88rem; line-height: 1.5;
+  color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-sm); box-shadow: 0 10px 30px #0008;
+  opacity: 0; transform: translateY(4px) scale(.98);
+  transition: opacity calc(var(--t2, 180ms) * .6) var(--ease), transform var(--t2, 180ms) var(--ease), display var(--t2, 180ms) allow-discrete, overlay var(--t2, 180ms) allow-discrete; }
+.rv-card:popover-open { opacity: 1; transform: none; transition-duration: var(--t2, 180ms); }
+@starting-style { .rv-card:popover-open { opacity: 0; transform: translateY(4px) scale(.98); } }
+.rv-card img { display: block; width: 100%; height: auto; border-radius: 6px; margin-bottom: .45rem; filter: blur(0); transition: filter var(--t2, 180ms) var(--ease); }
+@starting-style { .rv-card:popover-open img { filter: blur(6px); } }
+.rv-card b { color: var(--title); }
+@media (max-width: 700px) { .rv-card { inset: auto .75rem .75rem .75rem !important; max-width: none; } }
+mark.hl { color: inherit; padding: 0 .12em; border-radius: 2px; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  background: linear-gradient(var(--hl, #d8b46a33), var(--hl, #d8b46a33)) 0 0 / 100% 100% no-repeat; }
+mark.hl.sweep { animation: sweep 700ms linear both; }
+@keyframes sweep { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
+.plain button.rv { all: unset; color: var(--ink); cursor: text; } .plain mark.hl { background: none; padding: 0; }
+
+/* ---------------- motion timing demo */
+.mo { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .9rem; }
+.mo > div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm); padding: .8rem; min-height: 9rem; position: relative; }
+.mo h3 { margin: 0 0 .5rem; font: .66rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.mo .pop { position: absolute; left: .8rem; right: .8rem; bottom: .8rem; padding: .5rem .6rem; border-radius: 6px; background: #241f18; border: 1px solid var(--line-strong);
+  font-size: .85rem; opacity: 0; transform: translateY(4px) scale(.98); transition: opacity calc(var(--t2) * .6) var(--ease), transform var(--t2) var(--ease); pointer-events: none; }
+.mo .pop.on { opacity: 1; transform: none; transition-duration: var(--t2); }
+.mo .nav { position: relative; height: 4.6rem; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); }
+.mo .nav > div { position: absolute; inset: 0; padding: .5rem .6rem; transition: opacity var(--t3) var(--ease); font-size: .85rem; }
+.mo .nav .pa { background: #15130f; } .mo .nav .pb { background: #1d1912; opacity: 0; }
+.mo .nav .tt { display: inline-block; color: var(--title); font-weight: 600; }
+.mo .nav.go .pa { opacity: 0; } .mo .nav.go .pb { opacity: 1; }
+
+/* ---------------- light-mode nav demo */
+.flash { position: relative; height: 15rem; border-radius: 10px; overflow: hidden; }
+.flash .mini { position: absolute; inset: 0; border-radius: 10px; transition: opacity 260ms var(--ease); }
+.flash .to { opacity: 0; } .flash.go .from { opacity: 0; } .flash.go .to { opacity: 1; }
+
+/* ---------------- contrast samples */
+.samples { display: grid; gap: .5rem; }
+.sample { display: grid; grid-template-columns: 1fr auto; gap: .2rem 1rem; align-items: center; padding: .7rem .85rem; border-radius: 8px; }
+.sample .score { font: .74rem var(--mono); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--muted); }
+@media (max-width: 560px) { .sample { grid-template-columns: 1fr; } .sample .score { text-align: left; white-space: normal; } }
+.badge { display: inline-block; padding: .05rem .4rem; border-radius: 4px; font: 600 .66rem var(--mono); letter-spacing: .05em; margin-left: .35rem; }
+.b-pass { background: #7ec98b22; color: var(--ok); } .b-fail { background: #e2727022; color: var(--bad); } .b-warn { background: #d9b35c22; color: var(--warn); }
+
+/* ---------------- lint */
+.lint { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .9rem; }
+@media (max-width: 760px) { .lint { grid-template-columns: 1fr; } }
+.lint textarea { width: 100%; min-height: 11rem; font: .92rem/1.55 var(--sans); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm); padding: .6rem .7rem; resize: vertical; }
+.term { font: .78rem/1.65 var(--mono); background: #070605; border: 1px solid var(--line); border-radius: var(--r-sm); padding: .65rem .8rem; white-space: pre-wrap; min-height: 11rem; }
+.term .w { color: var(--warn); } .term .ok { color: var(--ok); } .term .dim { color: var(--muted); }
+.lint .hlw { background: #d9b35c30; border-bottom: 1px solid var(--warn); }
+.lint .hlb { background: #e2727030; border-bottom: 1px solid var(--bad); }
+.rendered { font-size: .92rem; line-height: 1.6; margin-top: .6rem; }
+
+/* ---------------- screenshot demo */
+.phones { display: flex; gap: 1.5rem; flex-wrap: wrap; justify-content: center; }
+.phone { width: 236px; border: 7px solid #2b2924; border-radius: 26px; background: #0e0d0b; padding: 14px 10px; }
+.phone .scr { font-size: 11px; color: #cfc6b8; line-height: 1.5; }
+.phone .scr p { margin: 0 0 6px; }
+.shot { width: 100%; overflow: hidden; border-radius: 6px; border: 1px solid #333; position: relative; background: #1e1e1e; }
+.desk { width: 1280px; height: 760px; transform-origin: 0 0; background: #1e1e1e; color: #ccc; font: 13px/1.5 var(--mono); position: absolute; left: 0; top: 0; }
+.desk .menubar { height: 26px; background: #2d2d2d; border-bottom: 1px solid #111; }
+.desk .side { position: absolute; top: 26px; left: 0; width: 240px; bottom: 0; background: #252526; padding: 10px; color: #999; }
+.desk .code { position: absolute; top: 26px; left: 240px; right: 0; bottom: 0; padding: 14px 18px; }
+.desk .code .k { color: #c586c0; } .desk .code .s { color: #ce9178; } .desk .code .c { color: #6a9955; } .desk .code .em { background: #ffcc0026; outline: 1px solid #ffcc0080; }
+.cap { font-size: 10px; color: #8d8577; margin-top: 4px; }
+
+/* ---------------- wireframes */
+.wf { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .8rem; }
+.wf > div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm); padding: .7rem; }
+.wf h3 { margin: 0 0 .5rem; color: var(--title); font-size: .92rem; }
+.wf .blk { font: .7rem var(--mono); color: var(--muted); border: 1px dashed var(--line-strong); border-radius: 4px; padding: .28rem .45rem; margin: .25rem 0; }
+.wf .blk.req { border-style: solid; color: var(--ink); }
+.wf .blk.new { border-color: var(--accent); color: var(--accent); }
+.wf .blk.off { opacity: .35; text-decoration: line-through; }
+
+/* ---------------- auto list + lab */
+.auto { display: grid; gap: .45rem; margin-top: 1rem; }
+.auto details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm); padding: .55rem .8rem; }
+.auto summary { cursor: pointer; display: flex; gap: .7rem; align-items: baseline; list-style: none; }
+.auto summary::-webkit-details-marker { display: none; }
+.auto summary .k { font: .7rem var(--mono); color: var(--muted); min-width: 2.4rem; }
+.auto summary .v { color: var(--ink); flex: 1; }
+.auto summary .chg { font: .66rem var(--mono); color: var(--warn); display: none; }
+.auto details.changed summary .chg { display: inline; }
+.auto details p { font-size: .86rem; color: var(--muted); margin: .5rem 0 .4rem 3.1rem; }
+.auto textarea, dialog textarea { width: 100%; font: .86rem var(--sans); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-sm); padding: .45rem .6rem; }
+.auto textarea { margin-left: 3.1rem; width: calc(100% - 3.1rem); min-height: 2.4rem; }
+.lab { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1rem; }
+@media (max-width: 760px) { .lab { grid-template-columns: 1fr; } }
+.lab label { display: grid; gap: .2rem; font-size: .85rem; margin-bottom: .7rem; }
+.lab output { font-family: var(--mono); color: var(--title); }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+table { width: 100%; border-collapse: collapse; font-size: .8rem; margin-top: .8rem; }
+th, td { text-align: left; padding: .32rem .45rem; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font: .64rem var(--mono); letter-spacing: .07em; text-transform: uppercase; }
+td.n { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+td .sw { display: inline-block; width: .8rem; height: .8rem; border-radius: 3px; vertical-align: -1px; margin-right: .35rem; }
+.pass { color: var(--ok); } .fail { color: var(--bad); font-weight: 600; }
+dialog { background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); border-radius: var(--r); width: min(44rem, calc(100vw - 2rem)); }
+dialog::backdrop { background: #000a; }
+dialog textarea { min-height: 45vh; font: .8rem/1.55 var(--mono); }
+@media (prefers-reduced-motion: reduce) { *, *::before { transition-duration: 1ms !important; animation-duration: 1ms !important; } }
+</style>
+</head>
+<body>
+<div class="bar"><div class="bar-in">
+  <nav>
+    <a href="#d-index">Index preview</a><a href="#d-reveal">Reveals</a><a href="#d-motion">Timing</a>
+    <a href="#d-light">Light mode</a><a href="#d-contrast">Contrast</a><a href="#d-lint">Lint</a>
+    <a href="#d-shots">Screenshots</a><a href="#d-types">Post types</a><a href="#auto">Decided for you</a><a href="#lab">Palette lab</a>
+  </nav>
+  <button id="export">Export answers</button>
+</div></div>
+
+<main>
+  <p class="meta">docs/standards · 12 Nov 2026</p>
+  <h1>See the options before you choose</h1>
+  <p class="lede">Each question starts on my recommendation, with at most one alternative. The demo under each one changes when you switch, so you can see the difference. Questions with nothing to show are in <a href="#auto">Decided for you</a>. When you're done, press <b>Export answers</b> and paste the result into the chat.</p>
+
+  <!-- ===================================================== D12 index -->
+  <section class="d" id="d-index" data-key="D12" data-q="Index preview for posts without a share image">
+    <div class="d-head"><h2>Home page: hover preview</h2><span class="meta">motion.md §5</span></div>
+    <p class="d-q">Two posts have no share image. What should the preview panel show for them? On desktop, hover or tab through the list.</p>
+    <div class="choice" data-opts='[["Placeholder card","rec"],["No preview panel",""]]'></div>
+    <p class="what"></p>
+    <div class="art">
+      <div class="ix" id="ix">
+        <ul>
+          <li><a href="#d-index" data-og="../../blogs/whoosh-connect/og-whoosh-connect.png"><span class="t">whoosh-connect: Zwift Click shifters, without Zwift</span><span class="s">A local bridge from two BLE pucks to MyWhoosh&rsquo;s OpenBikeControl.</span><span class="m">11 Nov 2026 · Build note · ~9 min</span></a></li>
+          <li><a href="#d-index" data-og="../../blogs/saturn/og-saturn.png"><span class="t">Saturn: Personal Health System for your family</span><span class="s">A health log for a family far from its doctors.</span><span class="m">07 Nov 2026 · Build note · ~14 min</span></a></li>
+          <li><a href="#d-index" data-kind="Deep dive"><span class="t">Rooting series: GhostLock on a Unisoc T8300</span><span class="s">Breaking a locked boot chain on a budget tablet.</span><span class="m">24 Oct 2026 · Deep dive · ~12 min</span></a></li>
+          <li><a href="#d-index" data-kind="Essay"><span class="t">No one blogs anymore</span><span class="s">Why this site exists.</span><span class="m">31 Jul 2026 · Essay · ~2 min</span></a></li>
+        </ul>
+        <div class="ix-panel" id="ixp"><div class="idle">hover a post</div></div>
+      </div>
+      <p class="art-note">Phones get the plain list, and the images are never downloaded. The titles, subtitles and meta lines show the new index layout, which is already agreed. The dates, kinds and reading times are placeholders.</p>
+    </div>
+  </section>
+
+  <!-- ===================================================== D11 reveals -->
+  <section class="d" id="d-reveal" data-key="D11" data-q="Which phrases get reveals and highlights">
+    <div class="d-head"><h2>Reveals and highlights: how many, and who picks</h2><span class="meta">motion.md §6, §8</span></div>
+    <p class="d-q">This sample is at the proposed density: about 1 reveal per 150 words and 1 highlight per section. Hover or tap the dotted words. Hover the links to see the underline draw in.</p>
+    <div class="choice" data-opts='[["Agent proposes, you approve","rec"],["Only when you ask",""]]'></div>
+    <p class="what"></p>
+    <div class="art">
+      <div class="prose" id="prose" style="--hl: #d8b46a26">
+        <p>Zwift&rsquo;s Click shifters only talk to Zwift. The bridge listens to both pucks over BLE and re-sends each press to MyWhoosh through
+          <button class="rv" data-rv="rv1">OpenBikeControl</button>, a small open protocol that trainer apps already speak.
+          <mark class="hl">It has ridden every session since, with no game running and no account.</mark></p>
+        <p>The hard part was timing. A press has to arrive inside a short window, which
+          <button class="rv" data-rv="rv2">figure 3</button> shows against the raw frames. The rest is the
+          <a class="u" href="#d-reveal">frame protocol</a> and an <a class="u" href="#d-reveal">unlock step that turned out to be optional</a>. The underline also works when a long link wraps onto a second line.</p>
+      </div>
+      <div popover id="rv1" class="rv-card"><b>OpenBikeControl</b>: an open BLE profile that lets controllers send shift and steer events to trainer apps.</div>
+      <div popover id="rv2" class="rv-card"><img src="../../blogs/whoosh-connect/og-whoosh-connect.png" width="600" height="315" alt="Thumbnail of figure 3" loading="lazy"><b>Figure 3.</b> The press window against the raw frames.</div>
+      <div style="margin-top:.4rem"><button id="replay">Replay highlight sweep</button></div>
+      <p class="art-note">The image inside a reveal is fetched only when the reveal opens. On a phone, a reveal opens as a sheet at the bottom of the screen. The sample text is illustrative.</p>
+    </div>
+  </section>
+
+  <!-- ===================================================== K5 motion -->
+  <section class="d" id="d-motion" data-key="K5" data-q="Motion durations">
+    <div class="d-head"><h2>Motion timing</h2><span class="meta">motion.md §2</span></div>
+    <p class="d-q">Every effect on the site uses three durations. Try each set: hover the link, hover the box, and press Navigate. The choice also applies to the demos above.</p>
+    <div class="choice" data-opts='[["120 / 180 / 260 ms","rec"],["Slower: 200 / 300 / 450 ms",""]]'></div>
+    <p class="what"></p>
+    <div class="art">
+      <div class="mo" id="mo">
+        <div><h3>Hover feedback · t1</h3><div class="prose"><a class="u" href="#d-motion">An underlined link in body text</a></div></div>
+        <div id="mo-pop"><h3>Reveal · t2</h3><span>Hover or tap this box</span><div class="pop">A reveal card entering. It exits at 0.6× the duration.</div></div>
+        <div><h3>Page transition · t3</h3>
+          <div class="nav" id="mo-nav"><div class="pa"><span class="tt">Blogs</span><br><span style="color:var(--muted)">whoosh-connect · Saturn · GhostLock</span></div>
+            <div class="pb"><span class="tt" style="font-size:1.15rem">whoosh-connect</span><br><span style="color:var(--muted)">Zwift&rsquo;s Click shifters only talk to Zwift.</span></div></div>
+          <button style="margin-top:.5rem" id="mo-go">Navigate</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================== D1 light -->
+  <section class="d" id="d-light" data-key="D1" data-q="Light mode">
+    <div class="d-head"><h2>Light mode</h2><span class="meta">design.md §8.1</span></div>
+    <p class="d-q">Should a post be allowed a light palette, used when the reader's device is set to light? Press Navigate to go from the dark home page to a post.</p>
+    <div class="choice" data-opts='[["Dark only","rec"],["Optional light per post",""]]'></div>
+    <p class="what"></p>
+    <div class="art">
+      <div class="cols">
+        <div class="flash" id="flash"><div class="mini from" id="fl-from"></div><div class="mini to" id="fl-to"></div></div>
+        <div id="fl-side"></div>
+      </div>
+      <button style="margin-top:.7rem" id="fl-go">Navigate home → post</button>
+    </div>
+  </section>
+
+  <!-- ===================================================== D2 + K3 contrast -->
+  <section class="d" id="d-contrast" data-key="D2" data-q="APCA contrast">
+    <div class="d-head"><h2>Contrast: what the checker flags</h2><span class="meta">design.md §3.2, §8.2</span></div>
+    <p class="d-q">The WCAG 2 ratio can pass small grey text on a dark background even when it reads faint. APCA catches that, but it is still a draft standard. Look at which of these samples you would call readable.</p>
+    <div class="choice" data-opts='[["WCAG 2 only","rec"],["WCAG 2 + APCA warning",""]]'></div>
+    <p class="what"></p>
+    <div class="art"><div class="samples" id="samples"></div>
+      <p class="art-note">The last three rows show the cap on body-text contrast (K3, at most 14:1), which limits glare. Compare the 11:1 and 14:1 rows with near-white text at about 18:1.</p></div>
+  </section>
+
+  <!-- ===================================================== D5 lint -->
+  <section class="d" id="d-lint" data-key="D5" data-q="Readability lint">
+    <div class="d-head"><h2>Readability lint</h2><span class="meta">content.md §8.2</span></div>
+    <p class="d-q">Should the check script flag long sentences and banned words? Edit the text on the left and the output updates as you type.</p>
+    <div class="choice" data-opts='[["Warn in scripts/check","rec"],["Manual only",""]]'></div>
+    <p class="what"></p>
+    <div class="art">
+      <div class="lint">
+        <div><textarea id="lint-in" spellcheck="false" aria-label="Sample text to lint">It simply works. The bridge reads every frame that the two pucks send over Bluetooth Low Energy and then decides, based on a small table of known button codes and the timing of the previous press, whether the frame is a real shift that should be forwarded to MyWhoosh or a keep-alive that can be dropped. You just pair it once.</textarea>
+          <div class="rendered" id="lint-r"></div></div>
+        <div class="term" id="lint-out"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================== D8 screenshots -->
+  <section class="d" id="d-shots" data-key="D8" data-q="Desktop screenshots on phones">
+    <div class="d-head"><h2>Desktop screenshots on a phone</h2><span class="meta">images.md §8.2</span></div>
+    <p class="d-q">How should a 1280 px desktop screenshot appear in a phone's text column?</p>
+    <div class="choice" data-opts='[["Separate phone crop","rec"],["Same image, scaled",""]]'></div>
+    <p class="what"></p>
+    <div class="art"><div class="phones" id="phones"></div></div>
+  </section>
+
+  <!-- ===================================================== D4 types -->
+  <section class="d" id="d-types" data-key="D4" data-q="Post types: how to decide them">
+    <div class="d-head"><h2>Post types</h2><span class="meta">content.md §4</span></div>
+    <p class="d-q">You said post types are open to research. This question only picks how to settle them. Solid boxes are required, dashed ones are optional, and amber ones exist only in that type.</p>
+    <div class="choice" data-opts='[["Research first, then propose","rec"],["Start with 3 types now",""]]'></div>
+    <p class="what"></p>
+    <div class="art"><div class="wf" id="wf"></div></div>
+  </section>
+
+  <!-- ===================================================== auto -->
+  <section class="d" id="auto">
+    <div class="d-head"><h2>Decided for you</h2><span class="meta">open any row to change it</span></div>
+    <p class="d-q">These have no visible difference worth a demo, or only one sensible answer. Each row is set to my recommendation. If you disagree, open the row and type the change.</p>
+    <div class="auto" id="autoList"></div>
+  </section>
+
+  <!-- ===================================================== lab -->
+  <section class="d" id="lab">
+    <div class="d-head"><h2>Palette lab</h2><span class="meta">design.md §3.3</span></div>
+    <p class="d-q">This is how an agent would pick a post's palette. It chooses an anchor hue from the subject, the recipe works out the rest, and every role is checked against its contrast target. There is nothing to decide here; it shows the system you asked for.</p>
+    <div class="art">
+      <div class="lab">
+        <div>
+          <label>Anchor hue <output id="hOut"></output><input type="range" id="h" min="0" max="359" value="200"></label>
+          <label>Link hue offset <output id="loOut"></output><input type="range" id="lo" min="-180" max="180" value="120"></label>
+          <label>Accent chroma <output id="acOut"></output><input type="range" id="ac" min="0.04" max="0.18" step="0.01" value="0.10"></label>
+          <div style="display:flex;gap:.35rem;flex-wrap:wrap">
+            <button data-preset="200">Steel</button><button data-preset="35">Rust</button><button data-preset="145">Moss</button><button data-preset="85">Amber</button><button data-preset="300">Violet</button>
+          </div>
+        </div>
+        <div><div class="mini" id="labMini"></div><p class="art-note" id="labSum"></p></div>
+      </div>
+      <details><summary style="cursor:pointer;color:var(--link);font-size:.88rem;margin-top:.6rem">All checks</summary><table><thead><tr><th>Role</th><th>On</th><th>Ratio</th><th>Target</th><th></th></tr></thead><tbody id="labRows"></tbody></table></details>
+    </div>
+  </section>
+</main>
+
+<dialog id="dlg">
+  <p class="meta" style="margin:0 0 .5rem">Paste this into the chat</p>
+  <textarea id="md" readonly aria-label="Exported answers"></textarea>
+  <div style="display:flex;gap:.5rem;margin-top:.6rem"><button id="copy">Copy</button><button id="close">Close</button></div>
+</dialog>
+
+<script>
+/* ================================================================ colour maths */
+function oklchToLin(L, C, H) {
+  const a = C * Math.cos(H * Math.PI / 180), b = C * Math.sin(H * Math.PI / 180);
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3, m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3, s = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3;
+  return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s];
+}
+const c01 = x => Math.min(1, Math.max(0, x));
+const enc = x => x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055;
+const dec = x => x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+const toHex = rgb => '#' + rgb.map(v => Math.round(c01(v) * 255).toString(16).padStart(2, '0')).join('');
+function col(L, C, H) { const rgb = oklchToLin(L, C, H).map(v => enc(c01(v))); return {L, C, H, rgb, hex: toHex(rgb)}; }
+const mix = (t, b, a) => { const rgb = t.rgb.map((v, i) => v * a + b.rgb[i] * (1 - a)); return {rgb, hex: toHex(rgb)}; };
+const lum = c => { const [r, g, b] = c.rgb.map(dec); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+function apca(txt, bg) {
+  const Y = c => { let y = 0.2126729 * c.rgb[0] ** 2.4 + 0.7151522 * c.rgb[1] ** 2.4 + 0.0721750 * c.rgb[2] ** 2.4; return y < 0.022 ? y + (0.022 - y) ** 1.414 : y; };
+  const t = Y(txt), b = Y(bg); let S;
+  if (b > t) { S = (b ** 0.56 - t ** 0.57) * 1.14; return S < 0.1 ? 0 : (S - 0.027) * 100; }
+  S = (b ** 0.65 - t ** 0.62) * 1.14; return S > -0.1 ? 0 : -(S + 0.027) * 100;
+}
+const RECIPE = {
+  dark:  {bg:[.17,.015], surface:[.22,.018], line:[.32,.02], lineStrong:[.52,.03], ink:[.84,.025], title:[.93,.02], muted:[.66,.02], accentL:.80, linkL:.78, statusL:.75, dL:.75},
+  light: {bg:[.975,.008], surface:[.94,.012], line:[.86,.015], lineStrong:[.60,.03], ink:[.32,.025], title:[.24,.02], muted:[.50,.02], accentL:.47, linkL:.47, statusL:.50, dL:.58},
+};
+function palette(mode, h, lo = 120, ac = 0.10) {
+  const R = RECIPE[mode], P = {};
+  for (const k of ['bg','surface','line','lineStrong','ink','title','muted']) P[k] = col(R[k][0], R[k][1], h);
+  P.accent = col(R.accentL, ac, h); P.link = col(R.linkL, 0.10, (h + lo + 360) % 360);
+  P.hl = mix(P.accent, P.bg, mode === 'dark' ? 0.14 : 0.22);
+  Object.entries({ok:145, warn:85, bad:25, info:245}).forEach(([k, hh]) => P[k] = col(R.statusL, 0.12, hh));
+  for (let i = 0; i < 6; i++) P['d' + (i + 1)] = col(R.dL, 0.12, (h + i * 60) % 360);
+  return P;
+}
+function miniHTML(P, kind) {
+  const home = kind === 'home';
+  return `<div class="m-meta" style="color:${P.muted.hex}">${home ? 'Tushar’s Casebook' : 'Build note · 11 Nov 2026 · ~9 min'}</div>
+   <div class="m-h1" style="color:${P.title.hex}">${home ? 'Blogs' : 'whoosh-connect: Zwift Click shifters, without Zwift'}</div>
+   ${home ? `<p style="color:${P.link.hex}">whoosh-connect: Zwift Click shifters…<br>Saturn: Personal Health System…<br>Rooting series: GhostLock…</p>`
+          : `<p class="m-sub" style="color:${P.accent.hex}">A local bridge from two BLE pucks to OpenBikeControl.</p>
+   <p>Body text at reading size, with <a href="#" style="color:${P.link.hex}">a link</a> and <mark style="background:${P.hl.hex};color:inherit">a key claim</mark>. <span style="color:${P.muted.hex}">Muted caption.</span></p>
+   <div class="m-card" style="background:${P.surface.hex};border-color:${P.line.hex}"><b style="color:${P.title.hex}">Card.</b> Text on a surface.</div>`}`;
+}
+function paintMini(el, P, kind) { Object.assign(el.style, {background: P.bg.hex, color: P.ink.hex, borderColor: P.line.hex}); el.innerHTML = miniHTML(P, kind); }
+
+/* ================================================================ choice controls */
+const KEY = 'blog-standards-v2';
+const S = JSON.parse(localStorage.getItem(KEY) || '{}');
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const RENDER = {}, WHAT = {};
+document.querySelectorAll('.d[data-key]').forEach(sec => {
+  const key = sec.dataset.key, box = sec.querySelector('.choice'), opts = JSON.parse(box.dataset.opts);
+  box.innerHTML = opts.map(([label, tag], i) => `<label><input type="radio" name="${key}" value="${i}">${label}${tag ? ' <span class="tag">recommended</span>' : ''}</label>`).join('');
+  box.querySelector(`input[value="${S[key] ?? 0}"]`).checked = true;
+  box.addEventListener('change', e => { S[key] = +e.target.value; save(); update(sec); });
+  sec._opts = opts;
+});
+function update(sec) {
+  const key = sec.dataset.key, i = S[key] ?? 0;
+  sec.querySelector('.what').innerHTML = (WHAT[key] || [])[i] || '';
+  RENDER[key] && RENDER[key](i);
+}
+
+/* ================================================================ D12 index preview */
+WHAT.D12 = ['<b>Placeholder:</b> a post without a share image shows its kind and title on a plain card. The old posts don’t change.',
+            '<b>No panel:</b> the list takes the full width and no images are shown. This is the simplest option, but it drops the hover preview entirely.'];
+const ixp = document.getElementById('ixp');
+function ixShow(a) {
+  ixp.querySelectorAll('.on').forEach(e => e.classList.remove('on'));
+  let el = a._pv;
+  if (!el) {
+    if (a.dataset.og) { el = new Image(); el.src = a.dataset.og; el.alt = ''; el.width = 1200; el.height = 630; }
+    else { el = document.createElement('div'); el.className = 'ph'; el.innerHTML = `<div>${a.dataset.kind}<b>${a.querySelector('.t').textContent}</b></div>`; }
+    ixp.appendChild(el); a._pv = el; el.getBoundingClientRect();
+  }
+  requestAnimationFrame(() => el.classList.add('on'));
+}
+document.querySelectorAll('#ix a').forEach(a => {
+  a.addEventListener('mouseenter', () => ixShow(a)); a.addEventListener('focus', () => ixShow(a));
+  a.addEventListener('click', e => e.preventDefault());
+});
+document.querySelector('#ix ul').addEventListener('mouseleave', () => ixp.querySelectorAll('.on').forEach(e => e.classList.remove('on')));
+RENDER.D12 = i => document.getElementById('ix').classList.toggle('nopanel', i === 1);
+
+/* ================================================================ D11 reveals */
+WHAT.D11 = ['<b>Agent proposes:</b> the draft arrives with reveals and highlights already marked at this density. You strike out the ones you don’t want during canvas review.',
+            '<b>Only when asked:</b> posts look like this unless you ask for a reveal or highlight on a specific phrase.'];
+const prose = document.getElementById('prose');
+const fine = matchMedia('(hover: hover) and (pointer: fine)');
+function place(btn, card) {
+  if (innerWidth <= 700) return;
+  const r = btn.getBoundingClientRect(), w = Math.min(352, innerWidth - 32);
+  card.style.left = Math.max(16, Math.min(r.left, innerWidth - w - 16)) + 'px';
+  const below = r.bottom + 8, h = card.offsetHeight || 160;
+  card.style.top = (below + h > innerHeight - 8 ? r.top - h - 8 : below) + 'px';
+}
+document.querySelectorAll('button.rv').forEach(btn => {
+  const card = document.getElementById(btn.dataset.rv); let tOpen, tClose;
+  const open = () => { if (prose.classList.contains('plain')) return; clearTimeout(tClose); if (!card.matches(':popover-open')) { card.showPopover(); place(btn, card); } };
+  const close = () => { clearTimeout(tOpen); tClose = setTimeout(() => card.matches(':popover-open') && card.hidePopover(), 200); };
+  btn.addEventListener('click', () => { if (prose.classList.contains('plain')) return; card.matches(':popover-open') && !fine.matches ? card.hidePopover() : open(); });
+  btn.addEventListener('focus', open); btn.addEventListener('blur', close);
+  if (fine.matches) {
+    btn.addEventListener('mouseenter', () => { clearTimeout(tClose); tOpen = setTimeout(open, 100); });
+    btn.addEventListener('mouseleave', close);
+    card.addEventListener('mouseenter', () => clearTimeout(tClose)); card.addEventListener('mouseleave', close);
+  }
+  card.addEventListener('toggle', e => { if (e.newState === 'open') place(btn, card); });
+});
+const hl = prose.querySelector('mark.hl');
+const sweep = () => { hl.classList.remove('sweep'); void hl.offsetWidth; hl.classList.add('sweep'); };
+new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { sweep(); o.disconnect(); } }), {threshold: 1}).observe(hl);
+document.getElementById('replay').onclick = sweep;
+RENDER.D11 = i => { prose.classList.toggle('plain', i === 1); document.getElementById('replay').hidden = i === 1; };
+
+/* ================================================================ K5 motion */
+WHAT.K5 = ['<b>Proposed:</b> responses feel immediate, and the page transition is just long enough for the eye to follow.',
+           '<b>Slower:</b> more noticeable and more “designed”, but the reader waits on every one.'];
+const SETS = [[120, 180, 260], [200, 300, 450]];
+RENDER.K5 = i => { const [a, b, c] = SETS[i]; document.querySelectorAll('#mo, #prose, #ix, .rv-card').forEach(el => { el.style.setProperty('--t1', a + 'ms'); el.style.setProperty('--t2', b + 'ms'); el.style.setProperty('--t3', c + 'ms'); }); };
+const moPop = document.getElementById('mo-pop'), moCard = moPop.querySelector('.pop');
+if (fine.matches) {
+  moPop.addEventListener('mouseenter', () => moCard.classList.add('on'));
+  moPop.addEventListener('mouseleave', () => moCard.classList.remove('on'));
+} else moPop.addEventListener('click', () => moCard.classList.toggle('on'));
+document.getElementById('mo-go').onclick = () => document.getElementById('mo-nav').classList.toggle('go');
+
+/* ================================================================ D1 light */
+WHAT.D1 = ['<b>Dark only:</b> every page is dark, so moving between pages is a smooth cross-fade. Each post validates one palette.',
+           '<b>Optional light:</b> a post may add a light palette for readers in light mode. Moving between a dark page and a light one flashes, and that post has to validate two palettes.'];
+RENDER.D1 = i => {
+  const dark = palette('dark', 200), darkHome = palette('dark', 85), light = palette('light', 200);
+  paintMini(document.getElementById('fl-from'), darkHome, 'home');
+  paintMini(document.getElementById('fl-to'), i === 0 ? dark : light, 'post');
+  document.getElementById('flash').classList.remove('go');
+  const side = document.getElementById('fl-side');
+  side.innerHTML = i === 0
+    ? `<p style="font-size:.9rem">The home page is dark and the post is dark, each in its own palette.</p><p style="font-size:.9rem;color:var(--muted)">Per post: <b style="color:var(--ink)">1 palette to validate</b>.</p>`
+    : `<p style="font-size:.9rem">A reader in light mode lands on the dark home page, and then the post switches to light.</p><div class="mini" id="fl-dark"></div><p style="font-size:.9rem;color:var(--muted);margin-top:.5rem">Per post: <b style="color:var(--ink)">2 palettes to validate</b>. The dark version (above) still has to exist.</p>`;
+  if (i === 1) paintMini(document.getElementById('fl-dark'), dark, 'post');
+};
+document.getElementById('fl-go').onclick = () => document.getElementById('flash').classList.toggle('go');
+
+/* ================================================================ D2 contrast */
+WHAT.D2 = ['<b>WCAG 2 only:</b> the check fails only on the WCAG ratio targets. Rows marked pass would ship.',
+           '<b>+ APCA warning:</b> the same pass/fail, plus an amber warning on rows that pass WCAG but read thin (APCA Lc below the target for their size). It never blocks.'];
+function sampleRows() {
+  const bg = col(.17, .015, 200);
+  const findL = target => { let lo = .17, hi = 1; for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; ratio(col(m, .02, 200), bg) < target ? lo = m : hi = m; } return col(hi, .02, 200); };
+  const body = 'Zwift’s Click shifters only talk to Zwift. So I wrote the part in between.';
+  return {bg, rows: [
+    {label: 'Caption, 13px, at 4.6:1', c: findL(4.6), size: 13, min: 4.5, apcaMin: 75, txt: 'Figure 3: the press window against the raw frames.'},
+    {label: 'Meta, 12px mono, at 4.8:1', c: findL(4.8), size: 12, mono: true, min: 4.5, apcaMin: 75, txt: 'BUILD NOTE · 11 NOV 2026 · ~9 MIN'},
+    {label: 'Recipe --muted, 13px', c: col(.66, .02, 200), size: 13, min: 4.5, apcaMin: 75, txt: 'Figure 3: the press window against the raw frames.'},
+    {label: 'Body at 11:1', c: findL(11), size: 16.5, min: 8, max: 14, apcaMin: 60, txt: body},
+    {label: 'Body at 14:1 (the cap)', c: findL(14), size: 16.5, min: 8, max: 14, apcaMin: 60, txt: body},
+    {label: 'Body near-white', c: col(.99, 0, 0), size: 16.5, min: 8, max: 14, apcaMin: 60, txt: body},
+  ]};
+}
+RENDER.D2 = i => {
+  const {bg, rows} = sampleRows();
+  document.getElementById('samples').innerHTML = rows.map(r => {
+    const w = ratio(r.c, bg), a = apca(r.c, bg);
+    const pass = w >= r.min - 1e-6 && (r.max == null || w <= r.max + 1e-6);
+    const warn = i === 1 && pass && a < r.apcaMin;
+    return `<div class="sample" style="background:${bg.hex}">
+      <div style="color:${r.c.hex};font-size:${r.size}px;${r.mono ? 'font-family:var(--mono);letter-spacing:.06em' : ''}">${r.txt}</div>
+      <div class="score">${r.label}<br>WCAG ${w.toFixed(1)}:1<span class="badge ${pass ? 'b-pass' : 'b-fail'}">${pass ? 'pass' : (r.max && w > r.max ? 'fail: glare' : 'fail')}</span>
+      ${i === 1 ? `<br>APCA Lc ${a.toFixed(0)} (target ${r.apcaMin})${warn ? '<span class="badge b-warn">warn</span>' : ''}` : ''}</div></div>`;
+  }).join('');
+};
+
+/* ================================================================ D5 lint */
+WHAT.D5 = ['<b>Warn:</b> the check script prints this. It never blocks publishing.',
+           '<b>Manual:</b> no output. You catch these on the read-through, or you don’t.'];
+const BANNED = ['simply', 'just', 'easy', 'easily', 'obviously', 'please', 'game-changing', 'revolutionary'];
+const escH = s => s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function lint(i) {
+  const txt = document.getElementById('lint-in').value;
+  const sentences = txt.split(/(?<=[.!?])\s+/).filter(s => s.trim());
+  const out = [], html = [];
+  sentences.forEach((s, n) => {
+    const words = s.split(/\s+/).filter(Boolean).length;
+    let h = escH(s);
+    BANNED.forEach(b => { const re = new RegExp(`\\b(${b})\\b`, 'gi'); if (re.test(s)) { out.push(`<span class="w">warn</span> A16 sentence ${n + 1}: banned word “${b}”`); h = h.replace(re, '<span class="hlb">$1</span>'); } });
+    if (words > 30) { out.push(`<span class="w">warn</span> A16 sentence ${n + 1}: ${words} words (max 30)`); h = `<span class="hlw">${h}</span>`; }
+    html.push(h);
+  });
+  const avg = (txt.split(/\s+/).filter(Boolean).length / Math.max(1, sentences.length)).toFixed(1);
+  document.getElementById('lint-out').innerHTML = i === 0
+    ? `<span class="dim">$ scripts/check blogs/whoosh-connect</span>\n<span class="ok">A1–A15 pass</span>\n${out.join('\n') || '<span class="ok">A16 no warnings</span>'}\n<span class="dim">average sentence: ${avg} words (target ≤ 20)</span>\n<span class="${out.length ? 'w' : 'ok'}">${out.length} warning(s) · exit 0</span>`
+    : `<span class="dim">$ scripts/check blogs/whoosh-connect</span>\n<span class="ok">A1–A15 pass · exit 0</span>\n<span class="dim">(no content lint)</span>`;
+  document.getElementById('lint-r').innerHTML = i === 0 ? html.join(' ') : '';
+}
+RENDER.D5 = lint;
+document.getElementById('lint-in').addEventListener('input', () => lint(S.D5 ?? 0));
+
+/* ================================================================ D8 screenshots */
+WHAT.D8 = ['<b>Phone crop:</b> phones get a tight crop of the part that matters, and desktop gets the full window. That is two image files per screenshot, chosen by <code>&lt;picture&gt;</code>.',
+           '<b>Scaled:</b> one image file. On a phone the text is about 2 px tall, so the reader has to pinch-zoom.'];
+const DESK = `<div class="desk"><div class="menubar"></div><div class="side">whoosh-connect<br>&nbsp; bridge.py<br>&nbsp; frames.py<br>&nbsp; unlock.py<br>&nbsp; tests/</div>
+ <div class="code"><span class="c"># frames.py: decode one notification</span><br><span class="k">def</span> decode(frame: bytes):<br>&nbsp;&nbsp;&nbsp; kind = frame[0]<br>&nbsp;&nbsp;&nbsp; <span class="k">if</span> kind == 0x37:<br>
+ <span class="em">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span class="k">return</span> Shift(up=frame[2] &amp; 0x01 == 0)&nbsp;&nbsp;<span class="c"># 0 means pressed</span></span><br>&nbsp;&nbsp;&nbsp; <span class="k">if</span> kind == 0x19:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span class="k">return</span> KeepAlive()<br>&nbsp;&nbsp;&nbsp; <span class="k">raise</span> UnknownFrame(<span class="s">f"{kind:#x}"</span>)</div></div>`;
+RENDER.D8 = i => {
+  const W = 202;
+  const scaled = `<div class="shot" style="height:${Math.round(760 * W / 1280)}px">${DESK.replace('class="desk"', `class="desk" style="transform:scale(${W / 1280})"`)}</div>`;
+  const crop = `<div class="shot" style="height:118px">${DESK.replace('class="desk"', `class="desk" style="transform:scale(0.62);left:-${Math.round(240 * .62)}px;top:-${Math.round(14 * .62)}px"`)}</div>`;
+  const phone = (img, cap) => `<div class="phone"><div class="scr"><p>The decoder keys on the first byte. A zero bit means pressed:</p>${img}<div class="cap">${cap}</div><p style="margin-top:8px">So a shift is one byte check, not a state machine.</p></div></div>`;
+  document.getElementById('phones').innerHTML = i === 0
+    ? phone(crop, 'Phone: cropped to the decoder. The text stays legible.') + `<div style="max-width:16rem;font-size:.85rem;color:var(--muted);align-self:center">Desktop readers still see the full 1280 px window at column width. The phone file is a second, smaller crop of the same capture.</div>`
+    : phone(scaled, 'The same image on a phone. The text is about 2 px tall.');
+};
+
+/* ================================================================ D4 types */
+WHAT.D4 = ['<b>Research first:</b> every post uses the universal skeleton (left) until a researched proposal is reviewed. A later session would study 10–15 respected technical blogs plus Diátaxis, then bring 2–4 candidate templates with a sample of each.',
+           '<b>3 types now:</b> start with these. They are guesses, to be revised once there is evidence.'];
+const B = (t, c = 'req') => `<div class="blk ${c}">${t}</div>`;
+RENDER.D4 = i => {
+  const uni = `<div><h3>Universal skeleton</h3>${B('title · subtitle · meta')}${B('opening ≤ 4 lines')}${B('definition: in / out / side effects', '')}${B('achievements', '')}${B('body: each H2 answers one question')}${B('where it is going', '')}${B('research list', '')}${B('back to top · all posts')}</div>`;
+  const research = `<div><h3>Research plan</h3>${B('10–15 technical blogs, by kind of post', '')}${B('map onto Diátaxis', '')}${B('what each type needs that others don’t', '')}${B('proposal + one sample per type', 'new')}${B('your review → rule in content.md', 'new')}</div>`;
+  const build = `<div><h3>Build note</h3>${B('title · subtitle · meta')}${B('opening ≤ 4 lines')}${B('definition: in / out / side effects')}${B('what it has done')}${B('how it works')}${B('evolution', 'new')}${B('where it is going')}${B('research list', '')}</div>`;
+  const deep = `<div><h3>Deep dive</h3>${B('title · subtitle · meta')}${B('opening ≤ 4 lines')}${B('definition', 'off')}${B('the question', 'new')}${B('method · findings')}${B('what it means', 'new')}${B('research list')}</div>`;
+  const essay = `<div><h3>Essay</h3>${B('title · subtitle · meta')}${B('opening ≤ 4 lines')}${B('definition', 'off')}${B('achievements', 'off')}${B('argument in 3–6 sections')}${B('no contents list', 'new')}</div>`;
+  document.getElementById('wf').innerHTML = i === 0 ? uni + research : build + deep + essay;
+};
+
+/* ================================================================ auto list */
+const AUTO = [
+  ['D3', 'Review canvas: an assemble step inlines /site.css into the review copies; published pages link to it', 'design.md §8.3'],
+  ['D6', 'Feed: a hand-maintained Atom feed.xml; the check script verifies that it lists every post', 'content.md §8.3'],
+  ['D7', 'Diagrams: one script per post for now; a shared style module once a second post needs the same parts', 'images.md §8.1'],
+  ['D9', 'Denylist: ~/.config/blog/denylist.txt, one regex per line, path set by an environment variable, never in the repo', 'testing.md §6.1'],
+  ['D10', 'Checks run on new pages only; existing posts go on a skip list', 'testing.md §6.2'],
+  ['K1', 'One breakpoint, at 700 px', 'design.md §2'],
+  ['K2', 'System fonts only, no web fonts', 'design.md §4'],
+  ['K4', 'Two font weights: 400 and 620', 'design.md §4'],
+  ['K7', 'Paragraphs ≤ 4 sentences; sentences ≤ 30 words, average ≤ 20', 'content.md §2'],
+  ['K8', 'Reading time = words ÷ 230, plus 10 s per figure', 'content.md §3'],
+  ['K9', 'Contents list only when there are ≥ 4 H2s', 'content.md §3'],
+  ['K10', 'Code listings ≤ 30 lines inline', 'content.md §5'],
+  ['K11', 'Image budgets: SVG ≤ 30 KB, screenshot or photo ≤ 150 KB, share image ≤ 300 KB', 'images.md §2'],
+  ['K12', 'Page weight ≤ 500 KB to first scroll, ≤ 1.5 MB total, ≤ 20 requests, no third-party requests', 'testing.md §2'],
+  ['K13', 'No visual-regression baselines for posts; one fixture page guards /site.css', 'testing.md §2'],
+];
+S.auto = S.auto || {};
+document.getElementById('autoList').innerHTML = AUTO.map(([k, v, src]) => `
+  <details id="a-${k}" class="${S.auto[k] ? 'changed' : ''}"><summary><span class="k">${k}</span><span class="v">${v}</span><span class="chg">changed</span></summary>
+  <p>${src}</p><textarea data-a="${k}" aria-label="Change ${k}" placeholder="Leave empty to keep. Otherwise say what it should be.">${S.auto[k] || ''}</textarea></details>`).join('');
+document.getElementById('autoList').addEventListener('input', e => {
+  const k = e.target.dataset.a; if (!k) return;
+  S.auto[k] = e.target.value.trim(); save();
+  document.getElementById('a-' + k).classList.toggle('changed', !!S.auto[k]);
+});
+
+/* ================================================================ palette lab */
+function lab() {
+  const h = +document.getElementById('h').value, lo = +document.getElementById('lo').value, ac = +document.getElementById('ac').value;
+  document.getElementById('hOut').textContent = h + '°';
+  document.getElementById('loOut').textContent = (lo > 0 ? '+' : '') + lo + '°';
+  document.getElementById('acOut').textContent = ac.toFixed(2);
+  const P = palette('dark', h, lo, ac);
+  paintMini(document.getElementById('labMini'), P, 'post');
+  const inkR = ratio(P.ink, P.bg), rows = [];
+  const chk = (role, c, on, onN, lo_, hi) => { const r = ratio(c, on); rows.push([role, c.hex, onN, r, hi == null ? '≥ ' + lo_ : lo_ + '–' + hi, r >= lo_ - 1e-9 && (hi == null || r <= hi + 1e-9)]); };
+  chk('--surface', P.surface, P.bg, 'bg', 1.08, 1.3); chk('--line', P.line, P.bg, 'bg', 1.3, 2.5);
+  chk('--line-strong', P.lineStrong, P.bg, 'bg', 3); chk('--line-strong', P.lineStrong, P.surface, 'surface', 3);
+  chk('--ink', P.ink, P.bg, 'bg', 8, 14); chk('--ink', P.ink, P.surface, 'surface', 8, 14);
+  chk('--title', P.title, P.bg, 'bg', +inkR.toFixed(2), 16); chk('--muted', P.muted, P.bg, 'bg', 4.5, +(0.75 * inkR).toFixed(2));
+  chk('--muted', P.muted, P.surface, 'surface', 4.5);
+  for (const k of ['accent', 'link']) { chk('--' + k, P[k], P.bg, 'bg', 5); chk('--' + k, P[k], P.surface, 'surface', 5); }
+  chk('--ink on --hl', P.ink, P.hl, 'hl', 4.5);
+  for (const k of ['ok', 'warn', 'bad', 'info']) chk('--' + k, P[k], P.bg, 'bg', 5);
+  for (let n = 1; n <= 6; n++) chk('--d' + n, P['d' + n], P.bg, 'bg', 3);
+  const f = rows.filter(r => !r[5]).length;
+  document.getElementById('labSum').innerHTML = f ? `<span class="fail">${f} of ${rows.length} checks fail</span>` : `<span class="pass">All ${rows.length} contrast checks pass</span> at hue ${h}°.`;
+  document.getElementById('labRows').innerHTML = rows.map(r => `<tr><td><span class="sw" style="background:${r[1]}"></span>${r[0]}</td><td>${r[2]}</td><td class="n">${r[3].toFixed(2)}</td><td class="n">${r[4]}</td><td class="${r[5] ? 'pass' : 'fail'}">${r[5] ? 'pass' : 'FAIL'}</td></tr>`).join('');
+}
+['h', 'lo', 'ac'].forEach(id => document.getElementById(id).addEventListener('input', lab));
+document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => { document.getElementById('h').value = b.dataset.preset; lab(); });
+
+/* ================================================================ export */
+function markdown() {
+  const out = ['# Blog standards decisions', '', 'Exported ' + new Date().toISOString().slice(0, 10), ''];
+  document.querySelectorAll('.d[data-key]').forEach(sec => {
+    const k = sec.dataset.key, i = S[k] ?? 0, [label, tag] = sec._opts[i];
+    out.push(`- **${k} ${sec.dataset.q}**: ${label}${tag ? ' (recommended)' : ' (runner-up, not the recommendation)'}`);
+  });
+  const changed = AUTO.filter(([k]) => S.auto[k]);
+  out.push('', changed.length ? 'Decided-for-you overrides:' : 'Decided for you: all kept as recommended (' + AUTO.map(a => a[0]).join(', ') + ').');
+  changed.forEach(([k, v]) => out.push(`- **${k}** was "${v}" → ${S.auto[k]}`));
+  if (changed.length) out.push('', 'All other decided-for-you rows kept.');
+  return out.join('\n');
+}
+const dlg = document.getElementById('dlg');
+document.getElementById('export').onclick = () => { document.getElementById('md').value = markdown(); document.getElementById('copy').textContent = 'Copy'; dlg.showModal(); };
+document.getElementById('close').onclick = () => dlg.close();
+document.getElementById('copy').onclick = async () => { const t = document.getElementById('md'); try { await navigator.clipboard.writeText(t.value); } catch { t.select(); document.execCommand('copy'); } document.getElementById('copy').textContent = 'Copied'; };
+
+/* ================================================================ init */
+document.querySelectorAll('.d[data-key]').forEach(update);
+RENDER.K5(S.K5 ?? 0);
+lab();
+</script>
+</body>
+</html>
