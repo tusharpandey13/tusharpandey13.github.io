@@ -88,6 +88,26 @@ dialog::backdrop { background: #000c; }
 #big .bb { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .5rem .8rem; border-bottom: 1px solid var(--line); }
 #bigs { position: relative; height: calc(92vh - 3.2rem); overflow: hidden; background: #000; display: grid; justify-items: center; }
 #bigs .fh { margin-top: 0; }
+
+.swipe { display: none; }
+@media (max-width: 700px) {
+  .page { padding: 1.1rem 1rem 4rem; }
+  .heard { grid-template-columns: 1fr; }
+  .bar { margin: 1rem -1rem 0; padding: .45rem 1rem; gap: .5rem; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .bar::-webkit-scrollbar { display: none; }
+  .bar > * { flex: none; }
+  .bar .jump { flex-wrap: nowrap; white-space: nowrap; order: 2; }
+  #export { order: 1; }
+  .bar .count, #reset { display: none; }
+  .part { padding: 1.2rem 0 1rem; }
+  .cards { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 87%; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -1rem; padding: 0 1rem .5rem; scroll-padding: 0 1rem; gap: .6rem; overscroll-behavior-x: contain; }
+  .card { scroll-snap-align: start; }
+  .swipe { display: block; font: .72rem var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 .45rem; }
+  .vbar { gap: .5rem; }
+  .stage { margin: 0 -1rem; border-radius: 0; border-left: 0; border-right: 0; }
+  #big { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; }
+  #bigs { height: calc(100dvh - 3.2rem); }
+}
 </style>
 </head>
 <body>
@@ -594,13 +614,13 @@ $('groups').innerHTML = GROUPS.map(g => `<section class="group" id="${g.id}"><h2
 function partHTML(p) {
   const n = PARTS.indexOf(p) + 1;
   return `<section class="part" id="p-${p.id}" data-p="${p.id}"><h3><span class="pn">${String(n).padStart(2, '0')}</span>${p.title}</h3><p class="what">${p.what}</p><p class="why"><b>Why my pick:</b> ${p.why}</p>
-  <div class="cards">${p.variants.map(v => `<div class="card" data-v="${v.id}"><button class="pick" type="button" aria-pressed="false"><span class="dot" aria-hidden="true"></span><span class="nm">${v.name}</span>${v.rec ? '<span class="rec">My pick</span>' : ''}</button>${p.table ? `<div class="tbl">${v.rows.map(r => `<div><b>${r[0]}</b><span><i>${r[1]}</i>${r[2]}</span></div>`).join('')}</div>` : '<div class="fr"></div>'}<div class="cf"><p>${v.desc}</p>${p.table ? '' : '<button class="enl" type="button">Enlarge</button>'}</div></div>`).join('')}</div>
+  <p class="swipe">Swipe for the other versions →</p><div class="cards">${p.variants.map(v => `<div class="card" data-v="${v.id}"><button class="pick" type="button" aria-pressed="false"><span class="dot" aria-hidden="true"></span><span class="nm">${v.name}</span>${v.rec ? '<span class="rec">My pick</span>' : ''}</button>${p.table ? `<div class="tbl">${v.rows.map(r => `<div><b>${r[0]}</b><span><i>${r[1]}</i>${r[2]}</span></div>`).join('')}</div>` : '<div class="fr"></div>'}<div class="cf"><p>${v.desc}</p>${p.table ? '' : '<button class="enl" type="button">Enlarge</button>'}</div></div>`).join('')}</div>
   <textarea data-note="${p.id}" rows="1" placeholder="Notes on ${p.title.toLowerCase()} (optional)"></textarea></section>`;
 }
 
-const W = {phone: 390, desktop: 1200}, CAP = 660;
+const W = {phone: 390, desktop: 1200}, cap = () => Math.min(660, Math.round(innerHeight * (innerWidth < 700 ? .64 : .8)));
 function fitOne(fh, f, cw) {
-  const w = W[f.dataset.dev], s = Math.min(1, cw / w), h = +f.dataset.h || 500, fhH = Math.min(h, Math.round(CAP / s));
+  const w = W[f.dataset.dev], s = Math.min(1, cw / w), h = +f.dataset.h || 500, fhH = Math.min(h, Math.round(cap() / s));
   f.style.width = w + 'px'; f.style.height = fhH + 'px'; f.style.transform = `scale(${s})`;
   fh.style.width = Math.floor(w * s) + 'px'; fh.style.height = Math.ceil(fhH * s) + 'px';
 }
@@ -693,10 +713,10 @@ function assembled() {
 function fit() {
   const w = stage.clientWidth, H = Math.round(Math.min(900, Math.max(540, innerHeight * .82)));
   stage.style.height = H + 'px';
-  if (S.pdev === 'desktop') {
+  if (S.pdev === 'desktop' || w < 440) {
     stage.classList.remove('phone'); holder.className = ''; Object.assign(holder.style, {width: '', height: ''});
-    const s = Math.min(1, w / 1280);
-    Object.assign(frame.style, {width: '1280px', height: Math.round(H / s) + 'px', transform: `scale(${s})`});
+    const fw = S.pdev === 'desktop' ? 1280 : 390, s = Math.min(1, w / fw);
+    Object.assign(frame.style, {width: fw + 'px', height: Math.round(H / s) + 'px', transform: `scale(${s})`});
   } else {
     stage.classList.add('phone'); holder.className = 'bezel';
     const s = Math.min(1, (w - 40) / 410), fh = Math.round((H - 48) / s);

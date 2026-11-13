@@ -64,6 +64,14 @@ textarea { width: 100%; min-height: 4.5rem; font: .86rem/1.45 var(--sans); color
 dialog { background: var(--s); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; width: min(44rem, calc(100vw - 2rem)); }
 dialog::backdrop { background: #000b; }
 dialog textarea { min-height: 50vh; font: .8rem/1.55 var(--mono); }
+
+@media (max-width: 700px) {
+  .page { padding: 1.1rem 1rem 4rem; }
+  .thumbs { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 64%; overflow-x: auto; scroll-snap-type: x mandatory; margin: 1rem -1rem 1.2rem; padding: 0 1rem .4rem; scroll-padding: 0 1rem; gap: .6rem; }
+  .thumb { scroll-snap-align: start; }
+  .stage { margin: 0 -1rem; border-radius: 0; border-left: 0; border-right: 0; }
+  .panel { position: static; }
+}
 </style>
 </head>
 <body>
@@ -721,17 +729,17 @@ const frame = $('frame'), stage = $('stage'), holder = $('holder');
 function fit() {
   const w = stage.clientWidth, H = Math.round(Math.min(880, Math.max(540, innerHeight * 0.8)));
   stage.style.height = H + 'px';
-  if (S.dev === 'desktop') {
+  if (S.dev === 'desktop' || w < 440) {
     stage.classList.remove('phone'); holder.className = 'holder';
-    const s = Math.min(1, w / 1280);
-    Object.assign(frame.style, {width: '1280px', height: Math.round(H / s) + 'px', transform: `scale(${s})`});
+    const fw = S.dev === 'desktop' ? 1280 : 390, s = Math.min(1, w / fw);
+    Object.assign(frame.style, {width: fw + 'px', height: Math.round(H / s) + 'px', transform: `scale(${s})`});
   } else {
     stage.classList.add('phone'); holder.className = 'bezel';
     const s = Math.min(1, (w - 40) / 410), fh = Math.round((H - 48) / s);
     Object.assign(frame.style, {width: '390px', height: fh + 'px', transform: s < 1 ? `scale(${s})` : 'none'});
     Object.assign(holder.style, {width: Math.round(410 * s) + 'px', height: Math.round((fh + 20) * s) + 'px'});
   }
-  if (S.dev === 'desktop') Object.assign(holder.style, {width: '', height: ''});
+  if (S.dev === 'desktop' || w < 440) Object.assign(holder.style, {width: '', height: ''});
 }
 new ResizeObserver(fit).observe(stage);
 addEventListener('resize', fit);
